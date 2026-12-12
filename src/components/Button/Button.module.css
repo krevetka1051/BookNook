@@ -1,0 +1,56 @@
+.root {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-8);
+  border: var(--border-width) solid transparent;
+  min-block-size: var(--target-min);
+  min-inline-size: var(--target-min);
+  background: var(--button-bg);
+  color: var(--button-text);
+  overflow-wrap: anywhere;
+}
+.small { padding: var(--space-4) var(--space-8); font-size: var(--size-caption); }
+.medium { padding: var(--space-8) var(--space-16); }
+.large { padding: var(--space-12) var(--space-24); }
+.primary {
+  --button-bg: var(--color-primary);
+  --button-text: var(--color-on-primary);
+  --button-hover: var(--color-primary-hover);
+  --button-active: var(--color-primary-active);
+}
+.secondary {
+  --button-bg: var(--color-secondary);
+  --button-text: var(--color-text);
+  --button-hover: var(--color-surface-raised);
+  --button-active: var(--color-background);
+  border-color: var(--color-border-interactive);
+}
+.outline, .ghost {
+  --button-bg: transparent;
+  --button-text: var(--color-text);
+  --button-hover: var(--color-surface-raised);
+  --button-active: var(--color-surface);
+}
+.outline { border-color: var(--color-border-interactive); }
+.danger {
+  --button-bg: var(--color-surface);
+  --button-text: var(--color-error-text);
+  --button-hover: var(--color-surface-raised);
+  --button-active: var(--color-background);
+  border-color: var(--color-error-text);
+}
+.root:where(:enabled):not([aria-disabled]):is(:hover, [data-preview-state="hover"]) {
+  background: var(--button-hover);
+  color: var(--button-text);
+}
+.secondary:where(:enabled):not([aria-disabled]):is(:hover, [data-preview-state="hover"]) { border-color: var(--color-primary); }
+.root:where(:enabled):not([aria-disabled]):is(:active, [data-preview-state="active"]) {
+  background: var(--button-active);
+  color: var(--button-text);
+}
+.root[data-preview-state="focus"] {
+  outline: var(--focus-width) solid var(--color-focus-color);
+  outline-offset: var(--focus-offset);
+}
+.root:disabled, .root[aria-disabled] { background: var(--color-disabled-background); color: var(--color-disabled-text); cursor: default; }

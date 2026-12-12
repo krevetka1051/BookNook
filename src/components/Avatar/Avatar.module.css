@@ -1,0 +1,5 @@
+.root { display: inline-grid; place-items: center; flex: none; overflow: hidden; border-radius: 50%; background: var(--color-surface-raised); color: var(--color-text); font-weight: var(--weight-bold); }
+.root img { inline-size: 100%; block-size: 100%; object-fit: cover; }
+.small { inline-size: var(--space-32); block-size: var(--space-32); font-size: var(--size-caption); }
+.medium { inline-size: var(--space-48); block-size: var(--space-48); }
+.large { inline-size: var(--space-64); block-size: var(--space-64); font-size: var(--size-h3); }

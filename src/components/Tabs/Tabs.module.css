@@ -1,0 +1,6 @@
+.list { display: flex; flex-wrap: wrap; gap: var(--space-8); border-block-end: var(--border-width) solid var(--color-border-interactive); }
+.list button { background: transparent; border: 0; border-block-end: var(--border-width-emphasized) solid transparent; border-radius: var(--radius-sm); }
+.list button:enabled:hover, [data-tabs-preview="hover"] .list button[aria-selected="false"]:enabled:nth-child(2) { background: var(--color-surface-raised); color: var(--color-text); }
+.list button[aria-selected="true"] { border-block-end-color: var(--color-primary); color: var(--color-primary); text-decoration: underline; }
+.list button:disabled { color: var(--color-disabled-text); text-decoration: line-through; }
+.panel { padding: var(--space-16) var(--space-8); }

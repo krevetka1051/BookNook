@@ -1,0 +1,4 @@
+.small, .medium, .large { flex: none; }
+.small { inline-size: var(--space-16); block-size: var(--space-16); }
+.medium { inline-size: var(--space-24); block-size: var(--space-24); }
+.large { inline-size: var(--space-32); block-size: var(--space-32); }

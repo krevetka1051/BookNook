@@ -1,0 +1,4 @@
+.root { display: grid; gap: var(--space-8); justify-items: start; padding: var(--space-24); border: var(--border-width) solid var(--color-border); border-radius: var(--radius-lg); background: var(--color-surface); overflow-wrap: anywhere; }
+.root p { color: var(--color-text-muted); }
+.root button { margin-block-start: var(--space-4); }
+.icon { display: flex; color: var(--color-text-muted); }

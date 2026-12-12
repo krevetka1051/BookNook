@@ -1,0 +1,95 @@
+@import '@fontsource/forum/latin-400.css';
+@import '@fontsource/lato/latin-400.css';
+@import '@fontsource/lato/latin-700.css';
+
+*, *::before, *::after { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: var(--color-background);
+  color: var(--color-text);
+  font: var(--weight-regular) var(--size-body)/var(--leading-body) var(--font-body);
+  letter-spacing: var(--tracking-body);
+}
+
+h1, h2, h3, p { margin: 0; }
+
+h1, h2, h3, .type-logo, .type-book-title {
+  line-height: var(--leading-heading);
+  letter-spacing: var(--tracking-heading);
+}
+
+h1, h2, .type-logo, .type-book-title {
+  font-family: var(--font-heading);
+  font-weight: var(--weight-regular);
+}
+
+h1, .type-logo { font-size: var(--size-h1); }
+h2, .type-book-title { font-size: var(--size-h2); }
+
+h3 {
+  font-family: var(--font-body);
+  font-size: var(--size-h3);
+  font-weight: var(--weight-bold);
+}
+
+small {
+  font-weight: var(--weight-regular);
+  font-size: var(--size-caption);
+  line-height: var(--leading-caption);
+}
+
+img, svg, video { max-inline-size: 100%; }
+
+a { color: var(--color-primary); text-underline-offset: 0.18em; }
+a:hover { color: var(--color-primary-hover); }
+a:active { color: var(--color-primary-active); }
+
+button, input, select, textarea { font: inherit; color: inherit; }
+
+button, nav {
+  font-family: var(--font-body);
+  font-size: var(--size-control);
+  font-weight: var(--weight-bold);
+  line-height: var(--leading-body);
+}
+
+:where(button, select, textarea, input:not([type="checkbox"], [type="radio"], [type="range"], [type="hidden"], [type="color"])) {
+  min-block-size: var(--target-min);
+  max-inline-size: 100%;
+  padding: var(--space-8) var(--space-12);
+  border: var(--border-width) solid var(--color-border-interactive);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+}
+
+:where(button) {
+  min-inline-size: var(--target-min);
+  background: var(--color-secondary);
+  cursor: pointer;
+  transition: background-color var(--duration-fast), color var(--duration-fast);
+}
+
+:where(button:enabled:hover) { background: var(--color-primary-hover); color: var(--color-on-primary); }
+:where(button:enabled:active) { background: var(--color-primary-active); color: var(--color-on-primary); }
+:where(input, progress) { accent-color: var(--color-primary); }
+
+:where(button, input, select, textarea):disabled {
+  background-color: var(--color-disabled-background);
+  color: var(--color-disabled-text);
+  cursor: default;
+}
+
+:focus-visible {
+  outline: var(--focus-width) solid var(--color-focus-color);
+  outline-offset: var(--focus-offset);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0ms !important;
+  }
+}

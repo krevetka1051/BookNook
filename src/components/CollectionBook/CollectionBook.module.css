@@ -1,0 +1,10 @@
+.root { display: grid; gap: var(--space-8); padding: var(--space-16); background: var(--color-surface); border: var(--border-width) solid var(--color-border); border-radius: var(--radius-lg); overflow-wrap: anywhere; }
+.link { display: grid; gap: var(--space-12); color: var(--color-text); text-decoration: none; border-radius: var(--radius-sm); }
+.link:is(:hover, :focus-visible) h3 { text-decoration: underline; }
+.count { color: var(--color-text-muted); }
+.root:has(.covers) { inline-size: min(24rem, calc(100vw - var(--space-32))); max-inline-size: 100%; }
+.covers { display: flex; align-items: flex-start; isolation: isolate; }
+.covers > * { flex: 0 0 calc((100% + var(--space-12) * 2) / 3); min-inline-size: 0; }
+.covers > :first-child { z-index: 2; }
+.covers > :nth-child(2) { z-index: 1; }
+.covers > * + * { margin-inline-start: calc(-1 * var(--space-12)); }

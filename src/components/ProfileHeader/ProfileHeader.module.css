@@ -1,0 +1,7 @@
+.root { display: grid; gap: var(--space-16); padding: var(--space-16); border: var(--border-width) solid var(--color-border); border-radius: var(--radius-lg); background: var(--color-surface); overflow-wrap: anywhere; }
+.head { display: flex; flex-wrap: wrap; align-items: flex-start; gap: var(--space-12); }
+.name { flex: 1 1 11rem; min-inline-size: 0; }
+.name p { margin-block-start: var(--space-4); color: var(--color-text-muted); }
+.stats { display: flex; flex-wrap: wrap; gap: var(--space-12) var(--space-24); margin: 0; padding-block-start: var(--space-12); border-block-start: var(--border-width) solid var(--color-border); }
+.stats dt { color: var(--color-text-muted); font-size: var(--size-caption); }
+.stats dd { margin: 0; font-weight: var(--weight-bold); }

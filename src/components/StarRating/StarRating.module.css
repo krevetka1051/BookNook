@@ -1,0 +1,11 @@
+.group { border: 0; margin: 0; padding: 0; min-inline-size: 0; }
+.group legend { padding: 0; font-weight: var(--weight-bold); }
+.stars, .readOnly { display: inline-flex; align-items: center; flex-wrap: wrap; gap: var(--space-4); }
+.readOnly { font-size: var(--size-caption); color: var(--color-text-muted); }
+.star { color: var(--color-primary); display: inline-flex; }
+.star[data-filled="true"] svg { fill: currentColor; }
+.option { position: relative; display: grid; place-items: center; min-inline-size: var(--target-min); min-block-size: var(--target-min); cursor: pointer; border-radius: var(--radius-sm); }
+.option input { position: absolute; inset: 0; margin: 0; inline-size: 100%; block-size: 100%; opacity: 0; cursor: inherit; }
+.option:has(input:focus-visible) { outline: var(--focus-width) solid var(--color-focus-color); outline-offset: calc(-1 * var(--focus-offset)); }
+.group:disabled .option { cursor: default; }
+.group:disabled .star { color: var(--color-disabled-text); }

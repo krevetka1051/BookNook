@@ -1,0 +1,8 @@
+.root { display: grid; gap: var(--space-12); padding: var(--space-16); background: var(--color-surface); border: var(--border-width) solid var(--color-border); border-radius: var(--radius-lg); overflow-wrap: anywhere; }
+.reader, .actions { display: flex; align-items: center; gap: var(--space-8); flex-wrap: wrap; }
+.reader { padding-block-end: var(--space-12); border-block-end: var(--border-width) solid var(--color-border); }
+.reader time { font-size: var(--size-caption); color: var(--color-text-muted); }
+.text { white-space: pre-wrap; }
+.actions button[aria-pressed="true"] { color: var(--color-primary); }
+.actions button[aria-pressed="true"] svg { fill: currentColor; }
+.deleteAction { margin-inline-start: auto; }

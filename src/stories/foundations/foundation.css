@@ -1,0 +1,48 @@
+.foundation {
+  max-inline-size: 72rem;
+  margin-inline: auto;
+  padding: clamp(var(--space-16), 5vw, var(--space-48));
+  overflow-wrap: anywhere;
+}
+
+.foundation > *, .foundation section > * { margin-block-end: var(--space-16); }
+.foundation > section { margin-block-start: var(--space-32); }
+.foundation-intro, .foundation-meta { color: var(--color-text-muted); }
+.foundation-intro { max-inline-size: 65ch; }
+.foundation-meta { font-size: var(--size-caption); line-height: var(--leading-caption); }
+
+.foundation-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+  gap: var(--space-16);
+}
+
+.foundation-card {
+  display: grid;
+  align-content: start;
+  gap: var(--space-8);
+  padding: var(--space-16);
+  background: var(--color-surface);
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius-lg);
+}
+
+.foundation-swatch, .foundation-specimen {
+  display: grid;
+  place-items: center;
+  min-block-size: var(--space-64);
+  border: var(--border-width) solid var(--color-border-interactive);
+  border-radius: var(--radius-md);
+}
+
+.foundation-swatch { background: var(--sample); }
+.foundation-specimen { background: var(--color-surface-raised); }
+.foundation-bar {
+  inline-size: var(--sample);
+  block-size: var(--space-12);
+  background: var(--color-primary);
+}
+.foundation-elevation {
+  background: var(--color-background);
+  padding: var(--space-24);
+}

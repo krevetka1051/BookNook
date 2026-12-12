@@ -1,0 +1,2 @@
+.field { display: grid; gap: var(--space-4); }
+.badge { display: inline-flex; align-items: center; flex-wrap: wrap; gap: var(--space-8); padding: var(--space-4) var(--space-8); border-radius: var(--radius-sm); background: var(--color-surface-raised); font-size: var(--size-caption); }

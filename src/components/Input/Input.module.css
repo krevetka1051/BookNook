@@ -1,0 +1,11 @@
+.root { display: grid; gap: var(--space-4); min-inline-size: 0; }
+.field { position: relative; }
+.field input { inline-size: 100%; }
+.field input[data-leading="true"] { padding-inline-start: var(--space-32); }
+.field input[data-trailing="true"] { padding-inline-end: var(--space-32); }
+.leading, .trailing { position: absolute; inset-block: 0; display: flex; align-items: center; color: var(--color-text-muted); pointer-events: none; }
+.leading { inset-inline-start: var(--space-8); }
+.trailing { inset-inline-end: var(--space-8); }
+.field input[aria-invalid="true"] { border-color: var(--color-error-text); }
+.helper { color: var(--color-text-muted); }
+.error { color: var(--color-error-text); }

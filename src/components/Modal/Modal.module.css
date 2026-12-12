@@ -1,0 +1,7 @@
+.root { inline-size: min(32rem, calc(100% - var(--space-32))); max-block-size: calc(100% - var(--space-32)); padding: var(--space-24); color: var(--color-text); background: var(--color-surface); border: var(--border-width) solid var(--color-border-interactive); border-radius: var(--radius-xl); box-shadow: var(--shadow-lg); overflow-wrap: anywhere; }
+.root::backdrop { background: color-mix(in srgb, var(--color-background) 78%, transparent); }
+.header { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--space-12); }
+.header h2 { margin-block-start: var(--space-4); }
+.header > button { position: relative; inset-block-start: calc(-1 * var(--space-16)); inset-inline-start: var(--space-16); }
+.content { margin-block-start: var(--space-16); display: grid; gap: var(--space-12); }
+.footer { margin-block-start: var(--space-24); display: flex; justify-content: flex-end; flex-wrap: wrap; gap: var(--space-8); }

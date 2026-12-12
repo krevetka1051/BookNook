@@ -1,0 +1,6 @@
+.root { display: grid; gap: var(--space-4); min-inline-size: 0; }
+.root textarea { inline-size: 100%; resize: vertical; }
+.root textarea[aria-invalid="true"] { border-color: var(--color-error-text); }
+.helper, .counter { color: var(--color-text-muted); }
+.error { color: var(--color-error-text); }
+.counter { justify-self: end; }

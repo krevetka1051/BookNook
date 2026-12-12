@@ -1,0 +1,5 @@
+.root { display: flex; align-items: flex-start; gap: var(--space-12); padding: var(--space-12); background: var(--color-status-background); color: var(--message-text); border: var(--border-width) solid var(--color-border); border-inline-start: var(--border-width-emphasized) solid var(--message-text); border-radius: var(--radius-md); overflow-wrap: anywhere; }
+.success { --message-text: var(--color-success-text); }
+.warning { --message-text: var(--color-warning-text); }
+.error { --message-text: var(--color-error-text); }
+.info { --message-text: var(--color-info-text); }
