@@ -18,14 +18,14 @@ export function Input({ label, helperText, error, leadingIcon, trailingIcon, id,
   const descriptionId = helperText || error ? fieldId + '-description' : undefined
   return (
     <div className={styles.root}>
-      <label htmlFor={fieldId}>{label}</label>
+      <label htmlFor={fieldId}>{label}{props.required && <span aria-hidden="true"> (required)</span>}</label>
       <div className={styles.field}>
         {leadingIcon && <span className={styles.leading}><Icon icon={leadingIcon} size="small" /></span>}
         <input {...props} id={fieldId} type={type} data-leading={Boolean(leadingIcon)} data-trailing={Boolean(trailingIcon)}
           aria-invalid={error ? true : props['aria-invalid']} aria-describedby={[describedBy, descriptionId].filter(Boolean).join(' ') || undefined} />
         {trailingIcon && <span className={styles.trailing}><Icon icon={trailingIcon} size="small" /></span>}
       </div>
-      {descriptionId && <small id={descriptionId} className={error ? styles.error : styles.helper}>{error ? 'Error: ' + error : helperText}</small>}
+      {descriptionId && <small role={error ? 'alert' : undefined} id={descriptionId} className={error ? styles.error : styles.helper}>{error ? 'Error: ' + error : helperText}</small>}
     </div>
   )
 }

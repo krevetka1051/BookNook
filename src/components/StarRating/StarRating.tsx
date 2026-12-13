@@ -12,9 +12,11 @@ export interface StarRatingProps {
   disabled?: boolean
   label?: string
   compact?: boolean
+  required?: boolean
+  error?: string
 }
 
-export function StarRating({ value, onValueChange, disabled, label = 'Rating', compact }: StarRatingProps) {
+export function StarRating({ value, onValueChange, disabled, label = 'Rating', compact, required, error }: StarRatingProps) {
   const [preview, setPreview] = useState<number>()
   const name = useId()
   const rating = Number.isFinite(value) ? Math.min(5, Math.max(0, value)) : 0
@@ -34,16 +36,18 @@ export function StarRating({ value, onValueChange, disabled, label = 'Rating', c
 
   return (
     <fieldset className={styles.group} disabled={disabled}>
-      <legend>{label}</legend>
+      <legend>{label}{required && <span aria-hidden="true"> (required)</span>}</legend>
       <div className={styles.stars} onPointerLeave={() => setPreview(undefined)}>
         {stars.map((star) => (
           <label className={styles.option} key={star} onPointerEnter={() => !disabled && setPreview(star)}>
-            <input type="radio" name={name} checked={rating === star} aria-label={`${star} ${star === 1 ? 'star' : 'stars'}`}
+            <input type="radio" name={name} required={required} aria-invalid={error ? true : undefined}
+              aria-describedby={error ? name + '-error' : undefined} checked={rating === star} aria-label={`${star} ${star === 1 ? 'star' : 'stars'}`}
               onChange={() => { setPreview(undefined); onValueChange(star) }} />
             <span className={styles.star} data-filled={star <= shown}><Icon icon={Star} size="small" /></span>
           </label>
         ))}
       </div>
+      {error && <small role="alert" id={name + '-error'}>Error: {error}</small>}
     </fieldset>
   )
 }

@@ -27,3 +27,6 @@ dialog.dialog { inline-size: min(42rem, calc(100% - var(--space-32))); }
   .fields > :not(h3) { grid-column: 1 / -1; }
   .cover { inline-size: var(--space-64); }
 }
+
+.dateRow label:not(.dateToggle) { display: grid; min-inline-size: 0; gap: var(--space-4); }
+.dateRow input[type="date"] { min-inline-size: 0; }

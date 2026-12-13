@@ -12,6 +12,7 @@ export default defineConfig({
     projects: [
       {
         extends: true,
+        optimizeDeps: { include: ['@storybook/addon-a11y', 'axe-core'] },
         plugins: [
           // The plugin will run tests for the stories defined in your Storybook config
           // See options at: https://storybook.js.org/docs/next/writing-tests/integrations/vitest-addon#storybooktest

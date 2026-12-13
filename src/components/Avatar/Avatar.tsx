@@ -13,10 +13,13 @@ export interface AvatarProps {
 
 export function Avatar({ name, src, icon, size = 'medium', decorative }: AvatarProps) {
   const [failed, setFailed] = useState<string>()
+  const showPhoto = Boolean(src && src !== failed)
+  const label = name.trim() || 'Reader'
   const initials = name.trim().split(/\s+/).slice(0, 2).map((part) => Array.from(part)[0]).join('').toUpperCase()
   return (
-    <span className={`${styles.root} ${styles[size]}`} role={decorative ? undefined : 'img'} aria-label={decorative ? undefined : name || 'Reader'} aria-hidden={decorative || undefined}>
-      {src && src !== failed ? <img src={src} alt="" onError={() => setFailed(src)} /> : icon ? <Icon icon={icon} size="medium" /> : initials || <Icon icon={Sun} size={size} />}
+    <span className={`${styles.root} ${styles[size]}`}
+      role={decorative || showPhoto ? undefined : 'img'} aria-label={decorative || showPhoto ? undefined : label} aria-hidden={decorative || undefined}>
+      {showPhoto ? <img src={src} alt={decorative ? '' : label} onError={() => setFailed(src)} /> : icon ? <Icon icon={icon} size="medium" /> : initials || <Icon icon={Sun} size={size} />}
     </span>
   )
 }

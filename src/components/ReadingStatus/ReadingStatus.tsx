@@ -12,17 +12,20 @@ const statuses = {
 export type Status = keyof typeof statuses
 
 export interface ReadingStatusProps {
+  id?: string
+  bookTitle?: string
   value: Status | null
   onValueChange?: (value: Status) => void
   disabled?: boolean
 }
 
-export function ReadingStatus({ value, onValueChange, disabled }: ReadingStatusProps) {
-  const id = useId()
+export function ReadingStatus({ id: providedId, bookTitle, value, onValueChange, disabled }: ReadingStatusProps) {
+  const generatedId = useId()
+  const id = providedId ?? generatedId
   if (onValueChange) {
     return (
       <div className={styles.field}>
-        <label htmlFor={id}>Reading status</label>
+        <label htmlFor={id}>Reading status{bookTitle && <span className="sr-only"> for {bookTitle}</span>}</label>
         <select id={id} value={value ?? ''} disabled={disabled} onChange={(event) => onValueChange(event.currentTarget.value as Status)}>
           {!value && <option disabled value="">Add to library</option>}
           {Object.entries(statuses).map(([status, item]) => <option key={status} value={status}>{item.label}</option>)}

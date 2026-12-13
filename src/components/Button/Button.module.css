@@ -40,12 +40,12 @@
   --button-active: var(--color-background);
   border-color: var(--color-error-text);
 }
-.root:where(:enabled):not([aria-disabled]):is(:hover, [data-preview-state="hover"]) {
+.root:where(:enabled, a):not([aria-disabled]):is(:hover, [data-preview-state="hover"]) {
   background: var(--button-hover);
   color: var(--button-text);
 }
 .secondary:where(:enabled):not([aria-disabled]):is(:hover, [data-preview-state="hover"]) { border-color: var(--color-primary); }
-.root:where(:enabled):not([aria-disabled]):is(:active, [data-preview-state="active"]) {
+.root:where(:enabled, a):not([aria-disabled]):is(:active, [data-preview-state="active"]) {
   background: var(--button-active);
   color: var(--button-text);
 }
@@ -54,3 +54,10 @@
   outline-offset: var(--focus-offset);
 }
 .root:disabled, .root[aria-disabled] { background: var(--color-disabled-background); color: var(--color-disabled-text); cursor: default; }
+
+.link {
+  composes: root medium outline;
+  border-radius: var(--radius-md);
+  font-weight: var(--weight-bold);
+  text-decoration: none;
+}

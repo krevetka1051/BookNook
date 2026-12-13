@@ -30,17 +30,19 @@ function BookDetails({ book }: { book: Book }) {
   const [published, setPublished] = useState<string>()
   const reviews = state.reviews.filter((review) => review.bookId === book.id)
 
+  const showSuccess = reviews.some((review) => review.id === published)
+
   return (
     <div className={styles.screen}>
       <Link to="/explore">Explore books</Link>
       <section className={styles.bookDetail} aria-labelledby="book-title">
-        <img className={styles.detailCover} src={book.coverSrc} alt="" />
+        <img className={styles.detailCover} src={book.coverSrc} alt={book.coverAlt} />
         <div className={styles.stack}>
           <h1 id="book-title">{book.title}</h1>
           <p className={styles.muted}>By {book.author}</p>
           <div className={styles.actions}>{book.genres.map((genre) => <Tag key={genre} label={genre} />)}</div>
           <div className={styles.actions}>
-            <StarRating value={rating} label="Average rating" />
+            <span aria-hidden="true"><StarRating value={rating} label="Average rating" /></span>
             <span className={styles.muted}>{rating ? 'Average rating: ' + rating.toFixed(1) + ' / 5' : 'Not rated yet'}</span>
           </div>
           <p>{book.description}</p>
@@ -49,7 +51,7 @@ function BookDetails({ book }: { book: Book }) {
             <Button variant="outline" onClick={() => setCollectionDialog('add')}>Add to collection</Button>
             <Button onClick={() => { setPublished(undefined); setParams({ review: '1' }, { replace: true }) }}>Write a review</Button>
           </div>
-          {message && <p role="status">{message}</p>}
+          <p className={message ? undefined : 'sr-only'} role="status">{message}</p>
         </div>
       </section>
       <Modal title="Add to collection" open={collectionDialog === 'add'} onClose={() => setCollectionDialog(undefined)}>
@@ -73,7 +75,7 @@ function BookDetails({ book }: { book: Book }) {
       }} />
       <section className={styles.stack} aria-labelledby="book-reviews">
         <h2 id="book-reviews">Reviews</h2>
-        {reviews.some((review) => review.id === published) && <p role="status">Your review was published.</p>}
+        <p className={showSuccess ? undefined : 'sr-only'} role="status">{showSuccess && 'Your review was published.'}</p>
         <ReviewList reviews={reviews} />
       </section>
       {reviewOpen && <ReviewForm book={book} open onClose={() => setParams({}, { replace: true })} onPublish={(draft) => {

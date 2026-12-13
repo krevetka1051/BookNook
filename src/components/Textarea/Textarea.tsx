@@ -17,11 +17,11 @@ export function Textarea({ label, helperText, error, counter, id, value, default
   const counterId = counter ? fieldId + '-counter' : undefined
   return (
     <div className={styles.root}>
-      <label htmlFor={fieldId}>{label}</label>
+      <label htmlFor={fieldId}>{label}{props.required && <span aria-hidden="true"> (required)</span>}</label>
       <textarea {...props} id={fieldId} value={value} defaultValue={defaultValue} maxLength={maxLength}
         aria-invalid={error ? true : props['aria-invalid']} aria-describedby={[describedBy, descriptionId, counterId].filter(Boolean).join(' ') || undefined}
         onChange={(event) => { setLength(event.currentTarget.value.length); onChange?.(event) }} />
-      {descriptionId && <small id={descriptionId} className={error ? styles.error : styles.helper}>{error ? 'Error: ' + error : helperText}</small>}
+      {descriptionId && <small role={error ? 'alert' : undefined} id={descriptionId} className={error ? styles.error : styles.helper}>{error ? 'Error: ' + error : helperText}</small>}
       {counterId && <small id={counterId} className={styles.counter}>{count}{maxLength === undefined ? '' : ' / ' + maxLength} characters</small>}
     </div>
   )

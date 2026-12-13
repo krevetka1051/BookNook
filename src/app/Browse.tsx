@@ -54,7 +54,11 @@ export function ExploreScreen() {
       <header className={styles.stack}>
         <h1>Explore</h1>
         <p className={styles.muted}>Find a book for your shelf or a reader to follow.</p>
-        <div className={styles.search}><SearchInput label="Search BookNook" placeholder="Book title, author, or reader" value={query} onValueChange={setQuery} /></div>
+        <search className={styles.search}><SearchInput label="Search BookNook" placeholder="Book title, author, or reader" value={query} onValueChange={setQuery} />
+          <span className="sr-only" role="status">
+            {tab === 'books' ? matchingBooks.length : matchingReaders.length} {tab} found
+          </span>
+        </search>
       </header>
       <Tabs label="Explore results" value={tab} onValueChange={(value) => {
         const next = new URLSearchParams(params)

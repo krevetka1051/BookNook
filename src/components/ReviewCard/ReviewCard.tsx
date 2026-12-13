@@ -31,7 +31,7 @@ export function ReviewCard({ username, avatarSrc, avatarIcon, authorHref, bookHr
   return (
     <article className={styles.root}>
       <header className={styles.reader}>
-        {authorHref ? <DestinationLink href={authorHref} className={styles.author} aria-label={username}>{author}</DestinationLink> : <span className={styles.author}>{author}</span>}
+        {authorHref ? <DestinationLink href={authorHref} className={styles.author}>{author}</DestinationLink> : <span className={styles.author}>{author}</span>}
       </header>
       <h3 className="type-book-title">{bookHref ? <DestinationLink className={styles.book} href={bookHref}>{bookTitle}</DestinationLink> : bookTitle}</h3>
       <StarRating value={rating} label="Review rating" />

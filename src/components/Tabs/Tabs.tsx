@@ -53,6 +53,7 @@ export function Tabs({ label, tabs, value, onValueChange }: TabsProps) {
       {tabs.map((tab) => (
         <div key={tab.id} id={`${id}-panel-${tab.id}`} role="tabpanel" aria-labelledby={`${id}-tab-${tab.id}`}
           tabIndex={0} hidden={active !== tab} className={styles.panel}>
+          <h2 className="sr-only">{tab.label}</h2>
           {tab.content}
         </div>
       ))}

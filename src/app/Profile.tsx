@@ -1,6 +1,7 @@
 import { useId, useState } from 'react'
 import { BookOpen } from 'lucide-react'
-import { Link, useNavigate, useParams, useSearchParams } from 'react-router'
+import { Link, useParams, useSearchParams } from 'react-router'
+import buttons from '../components/Button/Button.module.css'
 import { Button } from '../components/Button/Button'
 import { EmptyState } from '../components/EmptyState/EmptyState'
 import { Input } from '../components/Input/Input'
@@ -20,7 +21,7 @@ export function ProfileScreen() {
   const { state, update } = usePrototype()
   const { userId } = useParams()
   const [params, setParams] = useSearchParams()
-  const navigate = useNavigate()
+  const [saved, setSaved] = useState(false)
   const [choosing, setChoosing] = useState(false)
   const own = !userId || userId === state.me.id
   const reader = own ? state.me : readers.find((item) => item.id === userId)
@@ -32,6 +33,7 @@ export function ProfileScreen() {
 
   function setEdit(open: boolean) {
     const next = new URLSearchParams(params)
+    if (open) setSaved(false)
     if (open) next.set('edit', '1')
     else next.delete('edit')
     setParams(next, { replace: true })
@@ -70,16 +72,16 @@ export function ProfileScreen() {
       ]} />
       {own && <Modal title="Choose a book to review" open={choosing} onClose={() => setChoosing(false)}>
         <div className={styles.stack}>
-          {books.map((book) => <Button key={book.id} variant="outline"
-            onClick={() => navigate(`/books/${book.id}?review=1`)}>{book.title}</Button>)}
+          {books.map((book) => <Link key={book.id} className={buttons.link} to={`/books/${book.id}?review=1`}>{book.title}</Link>)}
         </div>
       </Modal>}
-      {own && params.get('edit') === '1' && <EditProfile open onClose={() => setEdit(false)} />}
+      <span className="sr-only" role="status">{saved && 'Profile saved.'}</span>
+      {own && params.get('edit') === '1' && <EditProfile open onSave={() => setSaved(true)} onClose={() => setEdit(false)} />}
     </div>
   )
 }
 
-function EditProfile({ open, onClose }: { open: boolean; onClose: () => void }) {
+function EditProfile({ open, onSave, onClose }: { open: boolean; onSave: () => void; onClose: () => void }) {
   const { state, update } = usePrototype()
   const [username, setUsername] = useState(state.me.username)
   const [bio, setBio] = useState(state.me.bio)
@@ -97,12 +99,13 @@ function EditProfile({ open, onClose }: { open: boolean; onClose: () => void }) 
 
   return (
     <Modal title="Edit profile" open={open} onClose={close} footer={<Button type="submit" form={id}>Save profile</Button>}>
-      <form className={styles.stack} id={id} onSubmit={(event) => {
+      <form className={styles.stack} id={id} noValidate onSubmit={(event) => {
         event.preventDefault()
-        if (!username.trim()) { setError('Enter a name for your profile.'); return }
+        if (!username.trim()) { setError('Enter a name for your profile.'); event.currentTarget.querySelector('input')?.focus(); return }
         setUsername(username.trim())
         setBio(bio.trim())
         update((current) => ({ ...current, me: { ...current.me, username: username.trim(), bio: bio.trim(), avatar } }))
+        onSave()
         onClose()
       }}>
         <Input label="Username" value={username} required maxLength={60} error={error} onChange={(event) => { setUsername(event.currentTarget.value); setError('') }} />

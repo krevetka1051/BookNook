@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import { useArgs } from 'storybook/preview-api'
-import { fn } from 'storybook/test'
+import { expect, fn } from 'storybook/test'
 import { Modal, type ModalProps } from './Modal'
 import { useState } from 'react'
 import { Button } from '../Button/Button'
@@ -46,3 +46,24 @@ export const Confirmation: Story = { render: ConfirmationStory }
 export const ReviewForm: Story = { args: { title: 'I read...' }, argTypes: { open: { control: false }, title: { control: false }, children: { control: false } }, render: ReviewStory }
 
 export const EditReview: Story = { ...ReviewForm, args: { title: 'Edit review' } }
+
+export const KeyboardReview: Story = {
+  ...ReviewForm,
+  play: async ({ canvas, userEvent }) => {
+    const trigger = canvas.getByRole('button', { name: 'Write a review' })
+    trigger.focus()
+    await userEvent.keyboard('{Enter}')
+    const publish = await canvas.findByRole('button', { name: 'Publish review' })
+    await userEvent.tab({ shift: true })
+    await expect(publish).toHaveFocus()
+    await userEvent.tab()
+    await expect(canvas.getByRole('button', { name: 'Close dialog' })).toHaveFocus()
+    await userEvent.tab({ shift: true })
+    await userEvent.keyboard('{Enter}')
+    await expect(canvas.getByRole('textbox')).toHaveFocus()
+    await userEvent.keyboard('A clever mystery.')
+    await userEvent.tab()
+    await userEvent.keyboard(' ')
+    await expect(canvas.getByRole('radio', { name: '1 star' })).toBeChecked()
+  },
+}

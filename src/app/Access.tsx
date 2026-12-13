@@ -47,7 +47,7 @@ export function AuthScreen({ register = false }: { register?: boolean }) {
   const brand = <div className={`type-logo ${styles.brand}`}><Icon icon={BookHeart} size="large" />BookNook</div>
 
   return (
-    <main className={styles.auth}>
+    <main className={styles.auth} tabIndex={-1}>
       {!register && brand}
       <div className={styles.authPanel}>
         {register ? (
@@ -90,13 +90,14 @@ export function AppLayout() {
 
   return <>
     <a href="#main-content" className={styles.skip}>Skip to content</a>
-    <Navigation avatarIcon={avatarIcons[state.me.avatar]} active={active} links={links} username={state.me.username} onSignOut={() => update((current) => ({ ...current, signedIn: false }))} />
+    <header>
+      <Navigation avatarIcon={avatarIcons[state.me.avatar]} active={active} links={links} username={state.me.username} onSignOut={() => update((current) => ({ ...current, signedIn: false }))} />
+    </header>
     <main id="main-content" tabIndex={-1} className={styles.page}><Outlet /></main>
   </>
 }
 
 export function NotFoundScreen() {
-  const navigate = useNavigate()
-  return <EmptyState title="Page not found" description="This BookNook page is unavailable." icon={Search}
-    action={{ label: 'Explore books', onClick: () => navigate('/explore') }} />
+  return <EmptyState page title="Page not found" description="This BookNook page is unavailable." icon={Search}
+    action={{ label: 'Explore books', href: '/explore' }} />
 }

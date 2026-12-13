@@ -1,10 +1,25 @@
-import { BrowserRouter, Navigate, Route, Routes } from 'react-router'
+import { useLayoutEffect, useRef } from 'react'
+import { BrowserRouter, Navigate, Route, Routes, useLocation } from 'react-router'
 import { AppLayout, AuthScreen, NotFoundScreen } from './app/Access'
 import { BookDetailsScreen } from './app/BookDetails'
 import { ExploreScreen } from './app/Browse'
 import { CollectionScreen, LibraryScreen } from './app/Library'
 import { ProfileScreen } from './app/Profile'
 import { PrototypeProvider } from './app/state'
+
+function RouteFocus() {
+  const { pathname } = useLocation()
+  const previous = useRef(pathname)
+  useLayoutEffect(() => {
+    const heading = document.querySelector('main h1')
+    if (heading) document.title = heading.textContent + ' | BookNook'
+    if (previous.current !== pathname && !document.querySelector('dialog[open]')) {
+      document.querySelector<HTMLElement>('main')?.focus()
+    }
+    previous.current = pathname
+  }, [pathname])
+  return null
+}
 
 export default function App() {
   return (
@@ -24,6 +39,7 @@ export default function App() {
             <Route path="*" element={<NotFoundScreen />} />
           </Route>
         </Routes>
+        <RouteFocus />
       </PrototypeProvider>
     </BrowserRouter>
   )
