@@ -60,6 +60,8 @@
   box-shadow: var(--shadow-sm);
 }
 .auth { display: grid; justify-items: center; align-content: start; padding: var(--space-32) var(--space-16); }
+.auth > .brand { justify-self: start; margin-block-end: var(--space-16); }
+.loginTitle { text-align: center; }
 .authPanel {
   display: grid;
   gap: var(--space-16);

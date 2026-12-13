@@ -43,12 +43,21 @@ export function AuthScreen({ register = false }: { register?: boolean }) {
 
   if (state.signedIn) return <Navigate to="/explore" replace />
 
+  const brand = <div className={`type-logo ${styles.brand}`}><Icon icon={BookHeart} size="large" />BookNook</div>
+
   return (
     <main className={styles.auth}>
+      {!register && brand}
       <div className={styles.authPanel}>
-        <div className={`type-logo ${styles.brand}`}><Icon icon={BookHeart} size="large" />BookNook</div>
-        <h1>{register ? 'Create your account' : 'Welcome back'}</h1>
-        <p className={styles.muted}>Find your next read, keep a library, and share what you think.</p>
+        {register ? (
+          <>
+            {brand}
+            <h1>Create your account</h1>
+            <p className={styles.muted}>Find your next read, keep a library, and share what you think.</p>
+          </>
+        ) : (
+          <h1 className={styles.loginTitle}>Welcome Back</h1>
+        )}
         <form className={styles.stack} onSubmit={submit} noValidate>
           {register && <Input label="Username" name="username" autoComplete="nickname" required maxLength={60} value={fields.username} error={errors.username}
             onChange={(event) => change('username', event.currentTarget.value)} />}
