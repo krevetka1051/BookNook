@@ -1,5 +1,7 @@
 import { useRef } from 'react'
 import { BookHeart, ChevronDown, Search, Sun } from 'lucide-react'
+import { Button } from '../Button/Button'
+import { DestinationLink } from '../shared/DestinationLink'
 import { Icon } from '../Icon/Icon'
 import styles from './Navigation.module.css'
 
@@ -15,10 +17,11 @@ type Destination = ProfileDestination | 'library' | 'books' | 'search'
 export interface NavigationProps {
   active?: Destination
   username: string
+  onSignOut?: () => void
   links: Record<Destination | 'home', string>
 }
 
-export function Navigation({ active, links, username }: NavigationProps) {
+export function Navigation({ active, links, username, onSignOut }: NavigationProps) {
   const profile = useRef<HTMLDetailsElement>(null)
   const profileTrigger = useRef<HTMLElement>(null)
   const profileActive = profileItems.some((item) => item.id === active)
@@ -26,10 +29,10 @@ export function Navigation({ active, links, username }: NavigationProps) {
   return (
     <nav aria-label="Main navigation" className={styles.root}>
       <div className={styles.bar}>
-        <a className={`type-logo ${styles.wordmark}`} href={links.home}>
+        <DestinationLink className={`type-logo ${styles.wordmark}`} href={links.home}>
           <Icon icon={BookHeart} size="large" />
           BookNook
-        </a>
+        </DestinationLink>
         <ul className={styles.links}>
           <li>
             <details ref={profile} className={styles.profile}
@@ -50,16 +53,17 @@ export function Navigation({ active, links, username }: NavigationProps) {
               <ul className={styles.dropdown} aria-label="Profile links">
                 {profileItems.map(({ id, label }) => (
                   <li key={id}>
-                    <a className={styles.item} href={links[id]} aria-current={active === id ? 'page' : undefined}
-                      onClick={() => { if (profile.current) profile.current.open = false }}>{label}</a>
+                    <DestinationLink className={styles.item} href={links[id]} aria-current={active === id ? 'page' : undefined}
+                      onClick={() => { if (profile.current) profile.current.open = false }}>{label}</DestinationLink>
                   </li>
                 ))}
               </ul>
             </details>
           </li>
-          <li><a className={styles.item} href={links.library} aria-current={active === 'library' ? 'page' : undefined}>My library</a></li>
-          <li><a className={styles.item} href={links.books} aria-current={active === 'books' ? 'page' : undefined}>Books</a></li>
-          <li><a className={`${styles.item} ${styles.search}`} href={links.search} aria-label="Search books" aria-current={active === 'search' ? 'page' : undefined}><Icon icon={Search} /></a></li>
+          <li><DestinationLink className={styles.item} href={links.library} aria-current={active === 'library' ? 'page' : undefined}>My library</DestinationLink></li>
+          {!onSignOut && <li><DestinationLink className={styles.item} href={links.books} aria-current={active === 'books' ? 'page' : undefined}>Books</DestinationLink></li>}
+          <li><DestinationLink className={`${styles.item} ${styles.search}`} href={links.search} aria-label={onSignOut ? undefined : 'Search books'} aria-current={active === 'search' ? 'page' : undefined}><Icon icon={Search} />{onSignOut && 'Explore'}</DestinationLink></li>
+          {onSignOut && <li><Button variant="ghost" onClick={onSignOut}>Sign out</Button></li>}
         </ul>
       </div>
     </nav>

@@ -6,3 +6,6 @@
 .actions button[aria-pressed="true"] { color: var(--color-primary); }
 .actions button[aria-pressed="true"] svg { fill: currentColor; }
 .deleteAction { margin-inline-start: auto; }
+
+.author { display: inline-flex; align-items: center; gap: var(--space-8); }
+.author, .book { color: var(--color-text); }

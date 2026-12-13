@@ -1,5 +1,13 @@
-.root { display: grid; gap: var(--space-8); max-inline-size: 15rem; padding: var(--space-12); background: var(--color-surface); border: var(--border-width) solid var(--color-border); border-radius: var(--radius-lg); }
+.root { display: grid; align-content: start; gap: var(--space-8); max-inline-size: 15rem; padding: var(--space-12); background: var(--color-surface); border: var(--border-width) solid var(--color-border); border-radius: var(--radius-lg); }
 .link { display: grid; gap: var(--space-12); text-decoration: none; color: var(--color-text); border-radius: var(--radius-sm); }
 .link:is(:hover, :focus-visible) .title, [data-book-card-preview="hover"] .title { text-decoration: underline; }
-.title { font-size: var(--size-h3); overflow-wrap: anywhere; }
-.author { color: var(--color-text-muted); overflow-wrap: anywhere; }
+.title {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  min-block-size: 2lh;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+  font-size: var(--size-h3);
+}
+.author { color: var(--color-text-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

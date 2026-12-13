@@ -1,0 +1,80 @@
+.page {
+  max-inline-size: 74rem;
+  min-inline-size: 0;
+  margin-inline: auto;
+  padding: var(--space-24) clamp(var(--space-16), 4vw, var(--space-32)) var(--space-48);
+  overflow-wrap: anywhere;
+}
+.screen { display: grid; gap: var(--space-24); }
+.stack { display: grid; gap: var(--space-8); }
+.stack > :is(input, select, textarea) { min-inline-size: 0; }
+.muted, .readerBio { color: var(--color-text-muted); }
+.search { max-inline-size: 32rem; }
+.actions { display: flex; flex-wrap: wrap; gap: var(--space-8) var(--space-16); align-items: end; }
+.bookGrid, .collectionGrid, .readerGrid { display: grid; gap: var(--space-16); align-items: start; }
+.bookGrid { grid-template-columns: repeat(auto-fill, minmax(min(100%, 12rem), 1fr)); }
+.bookGrid:has(> article) { grid-auto-rows: 1fr; align-items: stretch; }
+.collectionGrid { grid-template-columns: repeat(auto-fill, minmax(min(100%, 20rem), 1fr)); }
+.readerGrid {
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr));
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.reader {
+  display: flex;
+  align-items: center;
+  gap: var(--space-12);
+  padding: var(--space-12);
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  color: var(--color-text);
+  text-decoration: none;
+}
+.reader:is(:hover, :focus-visible) strong { text-decoration: underline; }
+.readerText { min-inline-size: 0; }
+.readerText strong {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.readerBio {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  min-block-size: 2lh;
+  overflow: hidden;
+}
+.bookDetail {
+  display: grid;
+  grid-template-columns: minmax(8rem, 14rem) minmax(0, 1fr);
+  align-items: start;
+  gap: var(--space-24);
+}
+.detailCover {
+  display: block;
+  inline-size: 100%;
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-sm);
+}
+.auth { display: grid; justify-items: center; align-content: start; padding: var(--space-32) var(--space-16); }
+.authPanel {
+  display: grid;
+  gap: var(--space-16);
+  inline-size: min(100%, 28rem);
+  padding: clamp(var(--space-16), 5vw, var(--space-32));
+  background: var(--color-surface);
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius-lg);
+}
+.brand { display: flex; align-items: center; gap: var(--space-8); }
+.brand svg { color: var(--color-primary); }
+.skip { position: absolute; inset-inline-start: var(--space-16); inset-block-start: var(--space-8); z-index: 2; padding: var(--space-8); background: var(--color-surface); }
+.skip:not(:focus) { inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); }
+@media (max-width: 34rem) {
+  .bookGrid { grid-template-columns: repeat(auto-fill, minmax(min(100%, 9rem), 1fr)); }
+  .bookDetail { grid-template-columns: minmax(0, 1fr); }
+  .detailCover { inline-size: min(50%, 10rem); }
+}
