@@ -13,6 +13,7 @@ export interface ReviewDraft {
 
 interface ReviewFormProps {
   book: { title: string; coverSrc: string }
+  initial?: ReviewDraft
   open: boolean
   onClose: () => void
   onPublish: (review: ReviewDraft) => void
@@ -25,19 +26,26 @@ function localToday() {
   return `${date.getFullYear()}-${month}-${day}`
 }
 
-export function ReviewForm({ book, open, onClose, onPublish }: ReviewFormProps) {
+export function ReviewForm({ book, initial, open, onClose, onPublish }: ReviewFormProps) {
   const formId = useId()
-  const [includeDate, setIncludeDate] = useState(false)
-  const [finishedOn, setFinishedOn] = useState('')
-  const [rating, setRating] = useState(0)
-  const [text, setText] = useState('')
+  const [includeDate, setIncludeDate] = useState(Boolean(initial?.finishedOn))
+  const [finishedOn, setFinishedOn] = useState(initial?.finishedOn ?? '')
+  const [rating, setRating] = useState(initial?.rating ?? 0)
+  const [text, setText] = useState(initial?.text ?? '')
   const [error, setError] = useState('')
+
+  const [ratingError, setRatingError] = useState(false)
 
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
     if (!text.trim()) {
       setError('Enter a review before publishing.')
       event.currentTarget.querySelector('textarea')?.focus()
+      return
+    }
+    if (!rating) {
+      setRatingError(true)
+      event.currentTarget.querySelector<HTMLInputElement>('input[type="radio"]')?.focus()
       return
     }
     onPublish({ text: text.trim(), rating, ...(includeDate ? { finishedOn } : {}) })
@@ -49,8 +57,8 @@ export function ReviewForm({ book, open, onClose, onPublish }: ReviewFormProps) 
   }
 
   return (
-    <Modal title="I read..." open={open} onClose={onClose} className={styles.dialog}
-      footer={<Button type="submit" form={formId}>Publish review</Button>}>
+    <Modal title={initial ? 'Edit review' : 'I read...'} open={open} onClose={onClose} className={styles.dialog}
+      footer={<Button type="submit" form={formId}>{initial ? 'Save review' : 'Publish review'}</Button>}>
       <form id={formId} className={styles.layout} onSubmit={submit}>
         <img className={styles.cover} src={book.coverSrc} alt="" />
         <div className={styles.fields}>
@@ -64,13 +72,14 @@ export function ReviewForm({ book, open, onClose, onPublish }: ReviewFormProps) 
               }} />
               Finished reading on
             </label>
-            {includeDate && <input type="date" aria-label="Reading completion date" value={finishedOn} required
+            {includeDate && <input type="date" max={localToday()} aria-label="Reading completion date" value={finishedOn} required
               onChange={(event) => setFinishedOn(event.currentTarget.value)} />}
           </div>
           <Textarea label="Your review" name="review" rows={5} required value={text} error={error}
             placeholder="Share your thoughts about this book..."
             onChange={(event) => { setText(event.currentTarget.value); setError('') }} />
-          <StarRating label="Rating" value={rating} onValueChange={setRating} />
+          <StarRating label="Rating" value={rating} onValueChange={(value) => { setRating(value); setRatingError(false) }} />
+          {ratingError && <p role="alert">Choose a rating from 1 to 5 stars.</p>}
         </div>
       </form>
     </Modal>

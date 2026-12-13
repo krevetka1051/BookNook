@@ -1,12 +1,13 @@
 import { useState } from 'react'
-import { Link, useParams } from 'react-router'
+import { Link, useParams, useSearchParams } from 'react-router'
 import { Button } from '../components/Button/Button'
-import { ReadingStatus } from '../components/ReadingStatus/ReadingStatus'
+import { CollectionForm, ShelfControl } from './Library'
+import { Modal } from '../components/Modal/Modal'
 import { ReviewForm } from '../components/ReviewForm/ReviewForm'
 import { StarRating } from '../components/StarRating/StarRating'
 import { Tag } from '../components/Tag/Tag'
 import { NotFoundScreen } from './Access'
-import { getBook, type Book } from './data'
+import { averageRating, getBook, type Book } from './data'
 import { ReviewList } from './Reviews'
 import { usePrototype } from './usePrototype'
 import styles from './app.module.css'
@@ -19,8 +20,14 @@ export function BookDetailsScreen() {
 
 function BookDetails({ book }: { book: Book }) {
   const { state, update } = usePrototype()
-  const [reviewOpen, setReviewOpen] = useState(false)
-  const [published, setPublished] = useState(false)
+  const [params, setParams] = useSearchParams()
+  const reviewOpen = params.get('review') === '1'
+  const [collectionDialog, setCollectionDialog] = useState<'add' | 'create'>()
+  const [message, setMessage] = useState('')
+  const personal = state.collections.filter((item) => item.ownerId === state.me.id)
+  const available = personal.filter((item) => !item.bookIds.includes(book.id))
+  const rating = averageRating(state.reviews, book.id)
+  const [published, setPublished] = useState<string>()
   const reviews = state.reviews.filter((review) => review.bookId === book.id)
 
   return (
@@ -33,27 +40,47 @@ function BookDetails({ book }: { book: Book }) {
           <p className={styles.muted}>By {book.author}</p>
           <div className={styles.actions}>{book.genres.map((genre) => <Tag key={genre} label={genre} />)}</div>
           <div className={styles.actions}>
-            <StarRating value={book.rating} label="Average rating" />
-            <span className={styles.muted}>Average rating</span>
+            <StarRating value={rating} label="Average rating" />
+            <span className={styles.muted}>{rating ? 'Average rating: ' + rating.toFixed(1) + ' / 5' : 'Not rated yet'}</span>
           </div>
           <p>{book.description}</p>
           <div className={styles.actions}>
-            <ReadingStatus value={state.statuses[book.id] ?? 'want'}
-              onValueChange={(status) => update((current) => ({ ...current, statuses: { ...current.statuses, [book.id]: status } }))} />
-            <Button onClick={() => { setPublished(false); setReviewOpen(true) }}>Write a review</Button>
+            <ShelfControl bookId={book.id} />
+            <Button variant="outline" onClick={() => setCollectionDialog('add')}>Add to collection</Button>
+            <Button onClick={() => { setPublished(undefined); setParams({ review: '1' }, { replace: true }) }}>Write a review</Button>
           </div>
+          {message && <p role="status">{message}</p>}
         </div>
       </section>
+      <Modal title="Add to collection" open={collectionDialog === 'add'} onClose={() => setCollectionDialog(undefined)}>
+        <div className={styles.stack}>
+          {available.map((item) => <Button key={item.id} variant="outline" onClick={() => {
+            update((current) => ({ ...current, collections: current.collections.map((target) =>
+              target.id === item.id && !target.bookIds.includes(book.id)
+                ? { ...target, bookIds: [...target.bookIds, book.id] } : target) }))
+            setCollectionDialog(undefined)
+            setMessage(`Added to ${item.name}.`)
+          }}>{item.name}</Button>)}
+          {!available.length && <p>{personal.length ? 'Already in all your collections.' : 'Create your first collection.'}</p>}
+          <Button onClick={() => setCollectionDialog('create')}>Create collection</Button>
+        </div>
+      </Modal>
+      <CollectionForm open={collectionDialog === 'create'} onClose={() => setCollectionDialog(undefined)} onSave={(name, description) => {
+        const item = { id: crypto.randomUUID(), ownerId: state.me.id, name, description, bookIds: [book.id] }
+        update((current) => ({ ...current, collections: [...current.collections, item] }))
+        setCollectionDialog(undefined)
+        setMessage(`Added to ${name}.`)
+      }} />
       <section className={styles.stack} aria-labelledby="book-reviews">
         <h2 id="book-reviews">Reviews</h2>
-        {published && <p role="status">Your review was published.</p>}
+        {reviews.some((review) => review.id === published) && <p role="status">Your review was published.</p>}
         <ReviewList reviews={reviews} />
       </section>
-      <ReviewForm book={book} open={reviewOpen} onClose={() => setReviewOpen(false)} onPublish={(draft) => {
+      {reviewOpen && <ReviewForm book={book} open onClose={() => setParams({}, { replace: true })} onPublish={(draft) => {
         const review = { ...draft, id: crypto.randomUUID(), bookId: book.id, readerId: state.me.id, date: new Date().toISOString() }
         update((current) => ({ ...current, reviews: [review, ...current.reviews] }))
-        setPublished(true)
-      }} />
+        setPublished(review.id)
+      }} />}
     </div>
   )
 }

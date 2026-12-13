@@ -1,32 +1,23 @@
-# React + TypeScript + Vite
+# BookNook
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+A React, TypeScript and Vite reading journal prototype. Use a recent Node.js LTS release (22.12+ or 24) and npm.
 
-Currently, two official plugins are available:
+## Local development
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+Run `npm ci` and then `npm run dev`. Open the URL printed by Vite.
+Use a fictional email and a made-up password of at least six characters. Sign-in only validates the input format. Registration renames the one local demo profile. No credentials are sent or persisted.
 
-## React Compiler
+The book catalog and reader profiles come from `src/app/data.ts`. Reviews, likes, follows, shelves, collections, the current profile and sign-in state are saved under `booknook-prototype-v1` in localStorage for this browser origin. Signing out keeps the library. Removing that key resets the demo on reload.
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+## Checks
 
-## Expanding the Oxlint configuration
+- `npm run lint` checks the source.
+- `npm run build` checks TypeScript and builds the app in `dist`.
+- `npm run preview` serves the production build locally.
+- `npm run storybook` starts Storybook.
+- `npm run build-storybook` generates `storybook-static`.
+- `npx playwright install chromium` installs the test browser if needed. Run `npx vitest run` for the Storybook browser tests.
 
-If you are developing a production application, we recommend enabling type-aware lint rules by installing `tsrs` and editing `.oxlintrc.json`:
+## Manual Vercel setup
 
-```json
-{
-  "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "plugins": ["react", "typescript", "oxc"],
-  "options": {
-    "typeAware": true
-  },
-  "rules": {
-    "react/rules-of-hooks": "error",
-    "react/only-export-components": ["warn", { "allowConstantExport": true }]
-  }
-}
-```
-
-See the [Oxlint rules documentation](https://oxc.rs/docs/guide/usage/linter/rules) for the full list of rules and categories.
+Import the repository in Vercel using the Vite preset, build command `npm run build` and output directory `dist`. No API keys or environment variables are required. The rewrite in `vercel.json` serves the SPA entry point on direct visits to nested routes. After deploying, sign in and reload `/books/seven-dials` and `/library/collections/classic-mysteries` to check routing.

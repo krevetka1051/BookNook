@@ -6,7 +6,7 @@ import { CollectionBook } from '../components/CollectionBook/CollectionBook'
 import { EmptyState } from '../components/EmptyState/EmptyState'
 import { SearchInput } from '../components/SearchInput/SearchInput'
 import { Tabs } from '../components/Tabs/Tabs'
-import { books, getBook, readers, type Book, type Collection } from './data'
+import { averageRating, books, getBook, readers, type Book, type Collection } from './data'
 import { avatarIcons } from './avatarIcons'
 import { usePrototype } from './usePrototype'
 import styles from './app.module.css'
@@ -15,7 +15,7 @@ export function BookGrid({ items, showStatus = true }: { items: readonly Book[];
   const { state } = usePrototype()
   return (
     <div className={styles.bookGrid}>
-      {items.map((book) => <BookCard key={book.id} {...book} href={`/books/${book.id}`}
+      {items.map((book) => <BookCard key={book.id} {...book} rating={averageRating(state.reviews, book.id)} href={`/books/${book.id}`}
         readingStatus={showStatus ? state.statuses[book.id] : undefined} />)}
     </div>
   )

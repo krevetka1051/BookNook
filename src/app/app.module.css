@@ -6,10 +6,11 @@
   overflow-wrap: anywhere;
 }
 .screen { display: grid; gap: var(--space-24); }
-.stack { display: grid; gap: var(--space-8); }
+.stack { min-inline-size: 0; display: grid; gap: var(--space-8); }
 .stack > :is(input, select, textarea) { min-inline-size: 0; }
 .muted, .readerBio { color: var(--color-text-muted); }
 .search { max-inline-size: 32rem; }
+.actions > * { min-inline-size: 0; max-inline-size: 100%; }
 .actions { display: flex; flex-wrap: wrap; gap: var(--space-8) var(--space-16); align-items: end; }
 .bookGrid, .collectionGrid, .readerGrid { display: grid; gap: var(--space-16); align-items: start; }
 .bookGrid { grid-template-columns: repeat(auto-fill, minmax(min(100%, 12rem), 1fr)); }

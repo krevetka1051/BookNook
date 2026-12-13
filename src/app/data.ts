@@ -1,3 +1,6 @@
+import persuasion from './persuasion.svg'
+import moonstone from './moonstone.svg'
+import garden from './secret-garden.svg'
 import sevenDials from '../components/story-assets/seven-dials-mystery.png'
 import orientExpress from '../components/story-assets/murder-on-the-orient-express.png'
 import nile from '../components/story-assets/death-on-the-nile.png'
@@ -5,9 +8,12 @@ import type { ReviewDraft } from '../components/ReviewForm/ReviewForm'
 import type { Status } from '../components/ReadingStatus/ReadingStatus'
 
 export const books = [
-  { id: 'seven-dials', title: 'The Seven Dials Mystery', author: 'Agatha Christie', coverSrc: sevenDials, genres: ['Mystery', 'Classics'], rating: 4.3, description: 'A country-house prank ends in a death, and Lady Eileen “Bundle” Brent follows a trail of clues to the mysterious Seven Dials.' },
-  { id: 'orient-express', title: 'Murder on the Orient Express', author: 'Agatha Christie', coverSrc: orientExpress, genres: ['Mystery', 'Crime'], rating: 4.5, description: 'When snow stops the Orient Express, Hercule Poirot must find a killer among the passengers before the train can move again.' },
-  { id: 'death-on-the-nile', title: 'Death on the Nile', author: 'Agatha Christie', coverSrc: nile, genres: ['Mystery', 'Detective fiction'], rating: 4.4, description: 'A journey down the Nile turns deadly. Poirot investigates the passengers and the secrets they brought aboard.' },
+  { id: 'seven-dials', title: 'The Seven Dials Mystery', author: 'Agatha Christie', coverSrc: sevenDials, genres: ['Mystery', 'Classics'], description: 'A country-house prank ends in a death, and Lady Eileen “Bundle” Brent follows a trail of clues to the mysterious Seven Dials.' },
+  { id: 'orient-express', title: 'Murder on the Orient Express', author: 'Agatha Christie', coverSrc: orientExpress, genres: ['Mystery', 'Crime'], description: 'When snow stops the Orient Express, Hercule Poirot must find a killer among the passengers before the train can move again.' },
+  { id: 'death-on-the-nile', title: 'Death on the Nile', author: 'Agatha Christie', coverSrc: nile, genres: ['Mystery', 'Detective fiction'], description: 'A journey down the Nile turns deadly. Poirot investigates the passengers and the secrets they brought aboard.' },
+  { id: 'persuasion', title: 'Persuasion', author: 'Jane Austen', coverSrc: persuasion, genres: ['Classics', 'Romance'], description: 'Eight years after breaking off her engagement, Anne Elliot meets Captain Wentworth again in a very different social circle.' },
+  { id: 'moonstone', title: 'The Moonstone', author: 'Wilkie Collins', coverSrc: moonstone, genres: ['Mystery', 'Classics'], description: 'A diamond vanishes on a birthday night. Witnesses take turns telling the story, each with a different piece of the puzzle.' },
+  { id: 'secret-garden', title: 'The Secret Garden', author: 'Frances Hodgson Burnett', coverSrc: garden, genres: ['Classics', 'Adventure'], description: 'A robin leads Mary Lennox to a locked garden on the Yorkshire moors, where she finds an unlikely friendship.' },
 ]
 export type Book = typeof books[number]
 export const getBook = (id: string | undefined) => books.find((book) => book.id === id)
@@ -41,9 +47,9 @@ export interface Collection {
 }
 
 export const readers: Reader[] = [
-  { id: 'nora', username: 'Nora Bennett', bio: 'I collect mysteries with inventive endings and return to Christie every winter.', avatar: 'Moon', followers: 42, following: 18, read: ['seven-dials', 'orient-express'] },
+  { id: 'nora', username: 'Nora Bennett', bio: 'I collect mysteries with inventive endings and return to Christie every winter.', avatar: 'Moon', followers: 42, following: 18, read: ['seven-dials', 'orient-express', 'moonstone'] },
   { id: 'eli', username: 'Eli Morgan', bio: 'Always looking for a good train mystery and a quiet place to read.', avatar: 'Stars', followers: 27, following: 31, read: ['orient-express', 'death-on-the-nile'] },
-  { id: 'jun', username: 'Jun Park', bio: 'Book club reader and a fan of mysteries set far from home.', avatar: 'Sun', followers: 16, following: 24, read: ['death-on-the-nile'] },
+  { id: 'jun', username: 'Jun Park', bio: 'Book club reader and a fan of mysteries set far from home.', avatar: 'Sun', followers: 16, following: 24, read: ['death-on-the-nile', 'secret-garden', 'persuasion'] },
 ]
 
 export interface PrototypeState {
@@ -66,10 +72,16 @@ export const initialState: PrototypeState = {
   ],
   statuses: { 'seven-dials': 'reading', 'orient-express': 'read', 'death-on-the-nile': 'want' },
   collections: [
+    { id: 'jun-classics', ownerId: 'jun', name: 'Second chances', description: 'Two stories about starting again.', bookIds: ['persuasion', 'secret-garden'] },
     { id: 'classic-mysteries', ownerId: 'me', name: 'Classic mysteries', description: 'A shelf for favorite detective novels.', bookIds: ['seven-dials', 'orient-express', 'death-on-the-nile'] },
     { id: 'nora-detective-fiction', ownerId: 'nora', name: 'Detective fiction for winter', description: 'Two favorites for long evenings.', bookIds: ['seven-dials', 'orient-express'] },
     { id: 'eli-travel-mysteries', ownerId: 'eli', name: 'Mysteries in transit', description: 'Cases set far from home.', bookIds: ['orient-express', 'death-on-the-nile'] },
   ],
   followed: [],
   liked: [],
+}
+
+export function averageRating(reviews: Review[], bookId: string) {
+  const rated = reviews.filter((review) => review.bookId === bookId && review.rating >= 1 && review.rating <= 5)
+  return rated.length ? rated.reduce((total, review) => total + review.rating, 0) / rated.length : 0
 }

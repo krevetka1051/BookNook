@@ -23,3 +23,4 @@ export const CurrentlyReading: Story = { args: { value: 'reading' } }
 export const WantToRead: Story = { args: { value: 'want' } }
 export const Selectable: Story = { args: { value: 'want', onValueChange: fn() }, render: SelectStory }
 export const Disabled: Story = { args: { disabled: true, onValueChange: fn() }, render: SelectStory }
+export const Unassigned: Story = { args: { value: null, onValueChange: fn() }, render: SelectStory }

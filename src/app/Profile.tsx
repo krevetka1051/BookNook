@@ -1,6 +1,6 @@
 import { useId, useState } from 'react'
 import { BookOpen } from 'lucide-react'
-import { useNavigate, useParams, useSearchParams } from 'react-router'
+import { Link, useNavigate, useParams, useSearchParams } from 'react-router'
 import { Button } from '../components/Button/Button'
 import { EmptyState } from '../components/EmptyState/EmptyState'
 import { Input } from '../components/Input/Input'
@@ -21,6 +21,7 @@ export function ProfileScreen() {
   const { userId } = useParams()
   const [params, setParams] = useSearchParams()
   const navigate = useNavigate()
+  const [choosing, setChoosing] = useState(false)
   const own = !userId || userId === state.me.id
   const reader = own ? state.me : readers.find((item) => item.id === userId)
   if (!reader) return <NotFoundScreen />
@@ -33,7 +34,7 @@ export function ProfileScreen() {
     const next = new URLSearchParams(params)
     if (open) next.set('edit', '1')
     else next.delete('edit')
-    setParams(next, { replace: !open })
+    setParams(next, { replace: true })
   }
 
   return (
@@ -49,13 +50,17 @@ export function ProfileScreen() {
             ...current, followed: next ? [...new Set([...current.followed, reader.id])] : current.followed.filter((id) => id !== reader.id),
           })),
         }} />
+      {own && <div className={styles.actions}>
+        <Link to="/library">My library</Link>
+        <Link to="/library?tab=collections">Manage collections</Link>
+      </div>}
       <Tabs label="Profile sections" value={params.get('tab') ?? 'reviews'} onValueChange={(tab) => {
         const next = new URLSearchParams(params)
         next.set('tab', tab)
         setParams(next)
       }} tabs={[
         { id: 'reviews', label: 'Reviews', content: <div className={styles.stack}>
-          {own && <div><Button variant="outline" onClick={() => navigate('/explore')}>Choose a book to review</Button></div>}
+          {own && <div><Button variant="outline" onClick={() => setChoosing(true)}>Choose a book to review</Button></div>}
           <ReviewList reviews={reviews} />
         </div> },
         { id: 'library', label: 'Library', content: reading.length ? <BookGrid items={reading} showStatus={own} />
@@ -63,7 +68,13 @@ export function ProfileScreen() {
         { id: 'collections', label: 'Collections', content: collections.length ? <CollectionGrid items={collections} />
           : <EmptyState title="No collections yet" description="Collections will appear here when they are created." icon={BookOpen} /> },
       ]} />
-      {own && <EditProfile open={params.get('edit') === '1'} onClose={() => setEdit(false)} />}
+      {own && <Modal title="Choose a book to review" open={choosing} onClose={() => setChoosing(false)}>
+        <div className={styles.stack}>
+          {books.map((book) => <Button key={book.id} variant="outline"
+            onClick={() => navigate(`/books/${book.id}?review=1`)}>{book.title}</Button>)}
+        </div>
+      </Modal>}
+      {own && params.get('edit') === '1' && <EditProfile open onClose={() => setEdit(false)} />}
     </div>
   )
 }

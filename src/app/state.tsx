@@ -7,7 +7,12 @@ const storageKey = 'booknook-prototype-v1'
 function loadState(): PrototypeState {
   try {
     const value = localStorage.getItem(storageKey)
-    return value ? { ...initialState, ...JSON.parse(value) } : initialState
+    if (!value) return initialState
+    const saved: PrototypeState = { ...initialState, ...JSON.parse(value) }
+    // Older snapshots may predate new public collections. Never restore a deleted personal shelf.
+    const missing = initialState.collections.filter((item) =>
+      item.ownerId !== saved.me.id && !saved.collections.some((existing) => existing.id === item.id))
+    return { ...saved, collections: [...saved.collections, ...missing] }
   } catch {
     return initialState
   }

@@ -1,3 +1,4 @@
+import { avatarIcons } from './avatarIcons'
 import { useState, type FormEvent } from 'react'
 import { BookHeart, Search } from 'lucide-react'
 import { Link, Navigate, Outlet, useLocation, useNavigate } from 'react-router'
@@ -64,7 +65,7 @@ export function AuthScreen({ register = false }: { register?: boolean }) {
           <Input label="Email" name="email" type="email" autoComplete="email" required value={fields.email} error={errors.email}
             onChange={(event) => change('email', event.currentTarget.value)} />
           <Input label="Password" name="password" type="password" autoComplete={register ? 'new-password' : 'current-password'} minLength={6} required
-            helperText="Use at least 6 characters. Demo credentials only." value={fields.password} error={errors.password}
+            helperText="Demo only. Use a fictional password (6+ characters)." value={fields.password} error={errors.password}
             onChange={(event) => change('password', event.currentTarget.value)} />
           <Button type="submit">{register ? 'Create account' : 'Sign in'}</Button>
         </form>
@@ -89,7 +90,7 @@ export function AppLayout() {
 
   return <>
     <a href="#main-content" className={styles.skip}>Skip to content</a>
-    <Navigation active={active} links={links} username={state.me.username} onSignOut={() => update((current) => ({ ...current, signedIn: false }))} />
+    <Navigation avatarIcon={avatarIcons[state.me.avatar]} active={active} links={links} username={state.me.username} onSignOut={() => update((current) => ({ ...current, signedIn: false }))} />
     <main id="main-content" tabIndex={-1} className={styles.page}><Outlet /></main>
   </>
 }

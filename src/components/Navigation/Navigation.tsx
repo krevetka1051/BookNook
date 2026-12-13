@@ -1,5 +1,5 @@
 import { useRef } from 'react'
-import { BookHeart, ChevronDown, Search, Sun } from 'lucide-react'
+import { BookHeart, ChevronDown, Search, Sun, type LucideIcon } from 'lucide-react'
 import { Button } from '../Button/Button'
 import { DestinationLink } from '../shared/DestinationLink'
 import { Icon } from '../Icon/Icon'
@@ -16,12 +16,13 @@ type Destination = ProfileDestination | 'library' | 'books' | 'search'
 
 export interface NavigationProps {
   active?: Destination
+  avatarIcon?: LucideIcon
   username: string
   onSignOut?: () => void
   links: Record<Destination | 'home', string>
 }
 
-export function Navigation({ active, links, username, onSignOut }: NavigationProps) {
+export function Navigation({ active, links, username, avatarIcon = Sun, onSignOut }: NavigationProps) {
   const profile = useRef<HTMLDetailsElement>(null)
   const profileTrigger = useRef<HTMLElement>(null)
   const profileActive = profileItems.some((item) => item.id === active)
@@ -46,7 +47,7 @@ export function Navigation({ active, links, username, onSignOut }: NavigationPro
                 profileTrigger.current?.focus()
               }}>
               <summary ref={profileTrigger} className={styles.item} data-active={profileActive}>
-                <Icon icon={Sun} size="small" />
+                <Icon icon={avatarIcon} size="small" />
                 <span>{username}</span>
                 <Icon icon={ChevronDown} size="small" />
               </summary>

@@ -27,7 +27,7 @@ function ReviewStory(args: ModalProps) {
   return <>
     <Button onClick={() => { setPublished(false); setOpen(true) }}>Write a review</Button>
     {published && <p role="status">Review submitted in this preview.</p>}
-    <ReviewFormDialog book={{ title: 'The Seven Dials Mystery', coverSrc }} open={open} onClose={close}
+    <ReviewFormDialog initial={args.title === 'Edit review' ? { rating: 4, text: 'A lively country-house mystery.' } : undefined} book={{ title: 'The Seven Dials Mystery', coverSrc }} open={open} onClose={close}
       onPublish={(review) => { recordReview(review); setPublished(true) }} />
   </>
 }
@@ -44,3 +44,5 @@ type Story = StoryObj<typeof meta>
 
 export const Confirmation: Story = { render: ConfirmationStory }
 export const ReviewForm: Story = { args: { title: 'I read...' }, argTypes: { open: { control: false }, title: { control: false }, children: { control: false } }, render: ReviewStory }
+
+export const EditReview: Story = { ...ReviewForm, args: { title: 'Edit review' } }

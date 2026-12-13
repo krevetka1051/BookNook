@@ -11,9 +11,24 @@ import { Tabs } from '../components/Tabs/Tabs'
 import { Textarea } from '../components/Textarea/Textarea'
 import { NotFoundScreen } from './Access'
 import { BookGrid, CollectionGrid } from './Browse'
-import { books, readers, type Collection } from './data'
+import { averageRating, books, readers, type Collection } from './data'
 import { usePrototype } from './usePrototype'
 import styles from './app.module.css'
+
+export function ShelfControl({ bookId }: { bookId: string }) {
+  const { state, update } = usePrototype()
+  const status = state.statuses[bookId]
+  return <>
+    <ReadingStatus value={status ?? null} onValueChange={(value) => update((current) => ({
+      ...current, statuses: { ...current.statuses, [bookId]: value },
+    }))} />
+    {status && <Button variant="ghost" size="small" onClick={() => update((current) => {
+      const statuses = { ...current.statuses }
+      delete statuses[bookId]
+      return { ...current, statuses }
+    })}>Remove from library</Button>}
+  </>
+}
 
 const readingLists = [
   { id: 'read', label: 'Read' },
@@ -37,10 +52,8 @@ export function LibraryScreen() {
           return { id, label, content: items.length ? (
             <div className={styles.bookGrid}>{items.map((book) => (
               <div className={styles.stack} key={book.id}>
-                <BookCard {...book} href={`/books/${book.id}`} />
-                <ReadingStatus value={id} onValueChange={(status) => update((current) => ({
-                  ...current, statuses: { ...current.statuses, [book.id]: status },
-                }))} />
+                <BookCard {...book} rating={averageRating(state.reviews, book.id)} href={`/books/${book.id}`} />
+                <ShelfControl bookId={book.id} />
               </div>
             ))}</div>
           ) : <EmptyState title="This reading list is empty" description="Set a reading status on any book to add it to a list." icon={BookOpen}
@@ -54,7 +67,7 @@ export function LibraryScreen() {
             action={{ label: 'Create collection', onClick: () => setCreateOpen(true) }} />}
         </div> },
       ]} />
-      <CreateCollection open={createOpen} onClose={() => setCreateOpen(false)} onCreate={(name, description) => {
+      <CollectionForm open={createOpen} onClose={() => setCreateOpen(false)} onSave={(name, description) => {
         const collection = { id: crypto.randomUUID(), ownerId: state.me.id, name, description, bookIds: [] }
         update((current) => ({ ...current, collections: [...current.collections, collection] }))
         setCreateOpen(false)
@@ -63,21 +76,21 @@ export function LibraryScreen() {
   )
 }
 
-function CreateCollection({ open, onClose, onCreate }: { open: boolean; onClose: () => void; onCreate: (name: string, description: string) => void }) {
+export function CollectionForm({ collection, open, onClose, onSave }: { collection?: Collection; open: boolean; onClose: () => void; onSave: (name: string, description: string) => void }) {
   const id = useId()
-  const [name, setName] = useState('')
-  const [description, setDescription] = useState('')
+  const [name, setName] = useState(collection?.name ?? '')
+  const [description, setDescription] = useState(collection?.description ?? '')
   const [error, setError] = useState('')
 
   function reset() { setName(''); setDescription(''); setError('') }
 
   return (
-    <Modal title="Create collection" open={open} onClose={() => { reset(); onClose() }}
-      footer={<Button type="submit" form={id}>Create collection</Button>}>
+    <Modal title={collection ? 'Edit collection' : 'Create collection'} open={open} onClose={() => { reset(); onClose() }}
+      footer={<Button type="submit" form={id}>{collection ? 'Save collection' : 'Create collection'}</Button>}>
       <form id={id} className={styles.stack} onSubmit={(event) => {
         event.preventDefault()
         if (!name.trim()) { setError('Enter a collection name.'); return }
-        onCreate(name.trim(), description.trim())
+        onSave(name.trim(), description.trim())
         reset()
       }}>
         <Input label="Collection name" value={name} required maxLength={80} error={error} onChange={(event) => { setName(event.currentTarget.value); setError('') }} />
@@ -96,6 +109,8 @@ export function CollectionScreen() {
 
 function CollectionDetails({ collection }: { collection: Collection }) {
   const { state, update } = usePrototype()
+  const navigate = useNavigate()
+  const [dialog, setDialog] = useState<'edit' | 'delete'>()
   const [selection, setSelection] = useState('')
   const [announcement, setAnnouncement] = useState('')
   const own = collection.ownerId === state.me.id
@@ -119,6 +134,27 @@ function CollectionDetails({ collection }: { collection: Collection }) {
     <div className={styles.screen}>
       <Link to={own ? '/library?tab=collections' : `/profile/${collection.ownerId}?tab=collections`}>{own ? 'My collections' : `Collections by ${owner?.username ?? 'this reader'}`}</Link>
       <header className={styles.stack}><h1>{collection.name}</h1>{collection.description && <p className={styles.muted}>{collection.description}</p>}</header>
+      {own && <div className={styles.actions}>
+        <Button variant="outline" onClick={() => setDialog('edit')}>Edit collection</Button>
+        <Button variant="danger" onClick={() => setDialog('delete')}>Delete collection</Button>
+        {dialog === 'edit' && <CollectionForm open collection={collection} onClose={() => setDialog(undefined)}
+          onSave={(name, description) => {
+            update((current) => ({ ...current, collections: current.collections.map((item) =>
+              item.id === collection.id ? { ...item, name, description } : item) }))
+            setDialog(undefined)
+            setAnnouncement('Collection saved.')
+          }} />}
+        <Modal title="Delete collection?" open={dialog === 'delete'} onClose={() => setDialog(undefined)}
+          footer={<>
+            <Button variant="outline" onClick={() => setDialog(undefined)}>Cancel</Button>
+            <Button variant="danger" onClick={() => {
+              update((current) => ({ ...current, collections: current.collections.filter((item) => item.id !== collection.id) }))
+              navigate('/library?tab=collections', { replace: true })
+            }}>Delete collection</Button>
+          </>}>
+          <p>Delete &ldquo;{collection.name}&rdquo;? Your reading lists and other collections will stay intact.</p>
+        </Modal>
+      </div>}
       {own && (available.length ? (
         <form className={styles.actions} onSubmit={(event) => { event.preventDefault(); changeBook(selection, true) }}>
           <label className={styles.stack}>Choose a book
@@ -134,7 +170,7 @@ function CollectionDetails({ collection }: { collection: Collection }) {
       {!included.length ? <EmptyState title="This collection is empty" description={own ? 'Choose a book above to start filling this collection.' : 'Books will appear when the owner adds them.'} icon={Bookmark} />
         : own ? <div className={styles.bookGrid}>{included.map((book) => (
           <div className={styles.stack} key={book.id}>
-            <BookCard {...book} href={`/books/${book.id}`} readingStatus={state.statuses[book.id]} />
+            <BookCard {...book} rating={averageRating(state.reviews, book.id)} href={`/books/${book.id}`} readingStatus={state.statuses[book.id]} />
             <Button variant="outline" aria-label={`Remove ${book.title} from collection`} onClick={() => changeBook(book.id, false)}>Remove book</Button>
           </div>
         ))}</div> : <BookGrid items={included} showStatus={false} />}
