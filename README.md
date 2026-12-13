@@ -1,32 +1,89 @@
-# React + TypeScript + Vite
+## Tech Stack
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+- React
+- TypeScript
+- Vite
+- Storybook
+- React Router
+- Lucide React
+- OpenAI Codex
 
-Currently, two official plugins are available:
+## Design System
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+The UI-kit includes:
 
-## React Compiler
+- Design tokens (colors, typography, spacing, borders,
+  border radii, and shadows).
+- Reusable UI components.
+- Component variants and interaction states.
+- Storybook documentation.
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+## Application Screens
 
-## Expanding the Oxlint configuration
+- Login / Registration
+- Explore / Search
+- Book Details
+- My Library
+- Profile
 
-If you are developing a production application, we recommend enabling type-aware lint rules by installing `tsrs` and editing `.oxlintrc.json`:
+## Prerequisites
 
-```json
-{
-  "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "plugins": ["react", "typescript", "oxc"],
-  "options": {
-    "typeAware": true
-  },
-  "rules": {
-    "react/rules-of-hooks": "error",
-    "react/only-export-components": ["warn", { "allowConstantExport": true }]
-  }
-}
+- Node.js
+- npm
+
+## Installation
+
+Clone the repository or download the source code.
+
+Open the project directory and install the dependencies:
+
+```bash
+npm install
 ```
 
-See the [Oxlint rules documentation](https://oxc.rs/docs/guide/usage/linter/rules) for the full list of rules and categories.
+## Run Storybook
+
+To launch the UI-kit and explore its components:
+
+```bash
+npm run storybook
+```
+
+Open http://localhost:6006 in your browser
+
+Storybook contains two main categories:
+
+- **Foundations** — design tokens and visual foundations.
+- **UI** — reusable components and their states.
+
+## Run the Application
+
+To launch the interactive prototype:
+
+```bash
+npm run dev
+```
+
+Open http://localhost:5173 in your browser.
+
+## Build
+
+Build the application:
+
+```bash
+npm run build
+```
+
+Build Storybook:
+
+```bash
+npm run build-storybook
+```
+
+## Project Status
+
+The current version is an interactive frontend prototype
+that uses test data without a real backend or database.
+
+The main purpose is to demonstrate the visual design,
+reusable UI components, navigation, and key user interactions.
