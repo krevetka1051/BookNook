@@ -4,3 +4,10 @@
 .list button[aria-selected="true"] { border-block-end-color: var(--color-primary); color: var(--color-primary); text-decoration: underline; }
 .list button:disabled { color: var(--color-disabled-text); text-decoration: line-through; }
 .panel { padding: var(--space-16) var(--space-8); }
+
+@media (max-width: 34rem) {
+  .list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-4); }
+  .list:has(> :nth-child(3):last-child) { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .list button { padding-inline: var(--space-4); }
+  .panel { padding-inline: 0; }
+}
