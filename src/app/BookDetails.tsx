@@ -3,19 +3,19 @@ import { Link, useParams, useSearchParams } from 'react-router'
 import { Button } from '../components/Button/Button'
 import { CollectionForm, ShelfControl } from './Library'
 import { Modal } from '../components/Modal/Modal'
-import { ReviewForm } from '../components/ReviewForm/ReviewForm'
+import { StatusMessage } from '../components/StatusMessage/StatusMessage'
 import { StarRating } from '../components/StarRating/StarRating'
 import { Tag } from '../components/Tag/Tag'
 import { NotFoundScreen } from './Access'
 import { averageRating, getBook, type Book } from './data'
-import { ReviewList } from './Reviews'
+import { ReviewEditor, ReviewList } from './Reviews'
 import { usePrototype } from './usePrototype'
 import styles from './app.module.css'
 
 export function BookDetailsScreen() {
   const { bookId } = useParams()
   const book = getBook(bookId)
-  return book ? <BookDetails key={book.id} book={book} /> : <NotFoundScreen />
+  return book ? <BookDetails key={book.id} book={book} /> : <NotFoundScreen resource="book" />
 }
 
 function BookDetails({ book }: { book: Book }) {
@@ -25,7 +25,13 @@ function BookDetails({ book }: { book: Book }) {
   const [collectionDialog, setCollectionDialog] = useState<'add' | 'create'>()
   const [message, setMessage] = useState('')
   const personal = state.collections.filter((item) => item.ownerId === state.me.id)
-  const available = personal.filter((item) => !item.bookIds.includes(book.id))
+  const query = params.get('q')
+  function toggleReview(open: boolean) {
+    const next = new URLSearchParams(params)
+    if (open) next.set('review', '1')
+    else next.delete('review')
+    setParams(next, { replace: true })
+  }
   const rating = averageRating(state.reviews, book.id)
   const [published, setPublished] = useState<string>()
   const reviews = state.reviews.filter((review) => review.bookId === book.id)
@@ -34,7 +40,8 @@ function BookDetails({ book }: { book: Book }) {
 
   return (
     <div className={styles.screen}>
-      <Link to="/explore">Explore books</Link>
+      {query ? <Link to={'/explore?' + new URLSearchParams({ q: query })}>Back to search results</Link>
+        : <Link to="/explore">Explore books</Link>}
       <section className={styles.bookDetail} aria-labelledby="book-title">
         <img className={styles.detailCover} src={book.coverSrc} alt={book.coverAlt} />
         <div className={styles.stack}>
@@ -47,23 +54,25 @@ function BookDetails({ book }: { book: Book }) {
           </div>
           <p>{book.description}</p>
           <div className={styles.actions}>
-            <ShelfControl bookId={book.id} />
+            <ShelfControl bookId={book.id} onChange={setMessage} />
             <Button variant="outline" onClick={() => setCollectionDialog('add')}>Add to collection</Button>
-            <Button onClick={() => { setPublished(undefined); setParams({ review: '1' }, { replace: true }) }}>Write a review</Button>
+            <Button onClick={() => { setPublished(undefined); toggleReview(true) }}>Write a review</Button>
           </div>
-          <p className={message ? undefined : 'sr-only'} role="status">{message}</p>
+          {message && <StatusMessage variant="success" live>{message}</StatusMessage>}
         </div>
       </section>
       <Modal title="Add to collection" open={collectionDialog === 'add'} onClose={() => setCollectionDialog(undefined)}>
         <div className={styles.stack}>
-          {available.map((item) => <Button key={item.id} variant="outline" onClick={() => {
-            update((current) => ({ ...current, collections: current.collections.map((target) =>
-              target.id === item.id && !target.bookIds.includes(book.id)
-                ? { ...target, bookIds: [...target.bookIds, book.id] } : target) }))
-            setCollectionDialog(undefined)
-            setMessage(`Added to ${item.name}.`)
-          }}>{item.name}</Button>)}
-          {!available.length && <p>{personal.length ? 'Already in all your collections.' : 'Create your first collection.'}</p>}
+          {personal.map((item) => item.bookIds.includes(book.id)
+            ? <Button key={item.id} variant="outline" disabled>{item.name} (Already added)</Button>
+            : <Button key={item.id} variant="outline" onClick={() => {
+              update((current) => ({ ...current, collections: current.collections.map((target) =>
+                target.id === item.id && !target.bookIds.includes(book.id)
+                  ? { ...target, bookIds: [...target.bookIds, book.id] } : target) }))
+              setCollectionDialog(undefined)
+              setMessage(`Added to ${item.name}.`)
+            }}>{item.name}</Button>)}
+          {!personal.length && <p>Create your first collection.</p>}
           <Button onClick={() => setCollectionDialog('create')}>Create collection</Button>
         </div>
       </Modal>
@@ -78,11 +87,11 @@ function BookDetails({ book }: { book: Book }) {
         <p className={showSuccess ? undefined : 'sr-only'} role="status">{showSuccess && 'Your review was published.'}</p>
         <ReviewList reviews={reviews} />
       </section>
-      {reviewOpen && <ReviewForm book={book} open onClose={() => setParams({}, { replace: true })} onPublish={(draft) => {
-        const review = { ...draft, id: crypto.randomUUID(), bookId: book.id, readerId: state.me.id, date: new Date().toISOString() }
-        update((current) => ({ ...current, reviews: [review, ...current.reviews] }))
-        setPublished(review.id)
-      }} />}
+      {reviewOpen && <ReviewEditor book={book} onClose={() => toggleReview(false)}
+        onSaved={(id, edited) => {
+          if (edited) setMessage('Review updated.')
+          else setPublished(id)
+        }} />}
     </div>
   )
 }

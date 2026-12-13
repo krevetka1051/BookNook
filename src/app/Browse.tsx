@@ -6,16 +6,17 @@ import { CollectionBook } from '../components/CollectionBook/CollectionBook'
 import { EmptyState } from '../components/EmptyState/EmptyState'
 import { SearchInput } from '../components/SearchInput/SearchInput'
 import { Tabs } from '../components/Tabs/Tabs'
-import { averageRating, books, getBook, readers, type Book, type Collection } from './data'
+import { averageRating, searchBooks, getBook, readers, type Book, type Collection } from './data'
 import { avatarIcons } from './avatarIcons'
 import { usePrototype } from './usePrototype'
 import styles from './app.module.css'
 
-export function BookGrid({ items, showStatus = true }: { items: readonly Book[]; showStatus?: boolean }) {
+export function BookGrid({ items, showStatus = true, query }: { query?: string; items: readonly Book[]; showStatus?: boolean }) {
   const { state } = usePrototype()
+  const suffix = query ? '?' + new URLSearchParams({ q: query }) : ''
   return (
     <div className={styles.bookGrid}>
-      {items.map((book) => <BookCard key={book.id} {...book} rating={averageRating(state.reviews, book.id)} href={`/books/${book.id}`}
+      {items.map((book) => <BookCard key={book.id} {...book} rating={averageRating(state.reviews, book.id)} href={`/books/${book.id}${suffix}`}
         readingStatus={showStatus ? state.statuses[book.id] : undefined} />)}
     </div>
   )
@@ -39,7 +40,7 @@ export function ExploreScreen() {
   const query = params.get('q') ?? ''
   const tab = params.get('tab') === 'readers' ? 'readers' : 'books'
   const term = query.trim().toLocaleLowerCase()
-  const matchingBooks = books.filter((book) => `${book.title} ${book.author}`.toLocaleLowerCase().includes(term))
+  const matchingBooks = searchBooks(query)
   const matchingReaders = [state.me, ...readers].filter((reader) => reader.username.toLocaleLowerCase().includes(term))
 
   function setQuery(value: string) {
@@ -67,7 +68,7 @@ export function ExploreScreen() {
         setParams(next)
       }} tabs={[
         { id: 'books', label: 'Books', content: matchingBooks.length
-          ? <BookGrid items={matchingBooks} />
+          ? <BookGrid items={matchingBooks} query={query} />
           : <EmptyState title="No books found" description="Try a different title or author." icon={BookOpen} /> },
         { id: 'readers', label: 'Readers', content: matchingReaders.length
           ? <ul className={styles.readerGrid}>{matchingReaders.map((reader) => (

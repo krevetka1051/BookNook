@@ -1,5 +1,5 @@
 import { useLayoutEffect, useRef } from 'react'
-import { BrowserRouter, Navigate, Route, Routes, useLocation } from 'react-router'
+import { createBrowserRouter, createRoutesFromElements, Navigate, Outlet, Route, RouterProvider, useLocation } from 'react-router'
 import { AppLayout, AuthScreen, NotFoundScreen } from './app/Access'
 import { BookDetailsScreen } from './app/BookDetails'
 import { ExploreScreen } from './app/Browse'
@@ -21,26 +21,24 @@ function RouteFocus() {
   return null
 }
 
+// Data routing lets the review editor pause browser Back/Forward while a draft is open.
+const router = createBrowserRouter(createRoutesFromElements(
+  <Route element={<PrototypeProvider><Outlet /><RouteFocus /></PrototypeProvider>}>
+    <Route path="/login" element={<AuthScreen key="login" />} />
+    <Route path="/register" element={<AuthScreen key="register" register />} />
+    <Route element={<AppLayout />}>
+      <Route index element={<Navigate to="/explore" replace />} />
+      <Route path="/explore" element={<ExploreScreen />} />
+      <Route path="/books/:bookId" element={<BookDetailsScreen />} />
+      <Route path="/library" element={<LibraryScreen />} />
+      <Route path="/library/collections/:collectionId" element={<CollectionScreen />} />
+      <Route path="/profile" element={<ProfileScreen />} />
+      <Route path="/profile/:userId" element={<ProfileScreen />} />
+      <Route path="*" element={<NotFoundScreen />} />
+    </Route>
+  </Route>
+))
+
 export default function App() {
-  return (
-    <BrowserRouter>
-      <PrototypeProvider>
-        <Routes>
-          <Route path="/login" element={<AuthScreen key="login" />} />
-          <Route path="/register" element={<AuthScreen key="register" register />} />
-          <Route element={<AppLayout />}>
-            <Route index element={<Navigate to="/explore" replace />} />
-            <Route path="/explore" element={<ExploreScreen />} />
-            <Route path="/books/:bookId" element={<BookDetailsScreen />} />
-            <Route path="/library" element={<LibraryScreen />} />
-            <Route path="/library/collections/:collectionId" element={<CollectionScreen />} />
-            <Route path="/profile" element={<ProfileScreen />} />
-            <Route path="/profile/:userId" element={<ProfileScreen />} />
-            <Route path="*" element={<NotFoundScreen />} />
-          </Route>
-        </Routes>
-        <RouteFocus />
-      </PrototypeProvider>
-    </BrowserRouter>
-  )
+  return <RouterProvider router={router} />
 }

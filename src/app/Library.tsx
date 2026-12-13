@@ -7,6 +7,7 @@ import { EmptyState } from '../components/EmptyState/EmptyState'
 import { Input } from '../components/Input/Input'
 import { Modal } from '../components/Modal/Modal'
 import { ReadingStatus } from '../components/ReadingStatus/ReadingStatus'
+import { StatusMessage } from '../components/StatusMessage/StatusMessage'
 import { Tabs } from '../components/Tabs/Tabs'
 import { Textarea } from '../components/Textarea/Textarea'
 import { NotFoundScreen } from './Access'
@@ -15,7 +16,7 @@ import { averageRating, books, getBook, readers, type Collection } from './data'
 import { usePrototype } from './usePrototype'
 import styles from './app.module.css'
 
-export function ShelfControl({ bookId }: { bookId: string }) {
+export function ShelfControl({ bookId, onChange }: { bookId: string; onChange: (message: string) => void }) {
   const { state, update } = usePrototype()
   const status = state.statuses[bookId]
   const title = getBook(bookId)?.title
@@ -29,10 +30,13 @@ export function ShelfControl({ bookId }: { bookId: string }) {
   return <>
     <ReadingStatus id={selectId} bookTitle={title} value={status ?? null} onValueChange={(value) => {
       restoreFocus()
+      const shelf = readingLists.find((list) => list.id === value)
+      onChange(title + (status ? ' moved to ' : ' added to ') + shelf?.label + '.')
       update((current) => ({ ...current, statuses: { ...current.statuses, [bookId]: value } }))
     }} />
     {status && <Button variant="ghost" size="small" aria-label={`Remove from library: ${title}`} onClick={() => {
       restoreFocus()
+      onChange(title + ' removed from your library. Collection membership is unchanged.')
       update((current) => {
         const statuses = { ...current.statuses }
         delete statuses[bookId]
@@ -51,21 +55,22 @@ const readingLists = [
 export function LibraryScreen() {
   const { state, update } = usePrototype()
   const [params, setParams] = useSearchParams()
-  const [created, setCreated] = useState('')
+  const [feedback, setFeedback] = useState('')
   const [createOpen, setCreateOpen] = useState(false)
   const collections = state.collections.filter((collection) => collection.ownerId === state.me.id)
 
   return (
     <div className={styles.screen}>
-      <header className={styles.stack}><h1>My library</h1><p className={styles.muted}>Keep track of your reading and make shelves of your own.</p></header>
-      <Tabs label="Library shelves" value={params.get('tab') ?? 'read'} onValueChange={(tab) => setParams({ tab })} tabs={[
+      <header className={styles.stack}><h1>My library</h1><p className={styles.muted}>Choose one reading status per book. A book can also belong to several collections. Removing it from a reading list keeps it in your collections.</p></header>
+      {feedback && <StatusMessage variant="success" live>{feedback}</StatusMessage>}
+      <Tabs label="Library shelves" value={params.get('tab') ?? 'read'} onValueChange={(tab) => { setFeedback(''); setParams({ tab }) }} tabs={[
         ...readingLists.map(({ id, label }) => {
           const items = books.filter((book) => state.statuses[book.id] === id)
           return { id, label, content: items.length ? (
             <div className={styles.bookGrid}>{items.map((book) => (
               <div className={styles.stack} key={book.id}>
                 <BookCard {...book} rating={averageRating(state.reviews, book.id)} href={`/books/${book.id}`} />
-                <ShelfControl bookId={book.id} />
+                <ShelfControl bookId={book.id} onChange={setFeedback} />
               </div>
             ))}</div>
           ) : <EmptyState title="This reading list is empty" description="Set a reading status on any book to add it to a list." icon={BookOpen}
@@ -79,11 +84,10 @@ export function LibraryScreen() {
             action={{ label: 'Create collection', onClick: () => setCreateOpen(true) }} />}
         </div> },
       ]} />
-      <span className="sr-only" role="status">{created}</span>
       <CollectionForm open={createOpen} onClose={() => setCreateOpen(false)} onSave={(name, description) => {
         const collection = { id: crypto.randomUUID(), ownerId: state.me.id, name, description, bookIds: [] }
         update((current) => ({ ...current, collections: [...current.collections, collection] }))
-        setCreated(`Collection created: ${name}`)
+        setFeedback(`Collection created: ${name}`)
         setCreateOpen(false)
       }} />
     </div>
@@ -91,6 +95,7 @@ export function LibraryScreen() {
 }
 
 export function CollectionForm({ collection, open, onClose, onSave }: { collection?: Collection; open: boolean; onClose: () => void; onSave: (name: string, description: string) => void }) {
+  const { state } = usePrototype()
   const id = useId()
   const [name, setName] = useState(collection?.name ?? '')
   const [description, setDescription] = useState(collection?.description ?? '')
@@ -103,7 +108,14 @@ export function CollectionForm({ collection, open, onClose, onSave }: { collecti
       footer={<Button type="submit" form={id}>{collection ? 'Save collection' : 'Create collection'}</Button>}>
       <form id={id} className={styles.stack} noValidate onSubmit={(event) => {
         event.preventDefault()
-        if (!name.trim()) { setError('Enter a collection name.'); event.currentTarget.querySelector('input')?.focus(); return }
+        const duplicate = state.collections.some((item) =>
+          item.ownerId === state.me.id && item.id !== collection?.id &&
+          item.name.trim().toLowerCase() === name.trim().toLowerCase())
+        if (!name.trim() || duplicate) {
+          setError(duplicate ? 'You already have a collection with this name. Choose another name.' : 'Enter a collection name.')
+          event.currentTarget.querySelector('input')?.focus()
+          return
+        }
         onSave(name.trim(), description.trim())
         reset()
       }}>
@@ -118,7 +130,7 @@ export function CollectionScreen() {
   const { state } = usePrototype()
   const { collectionId } = useParams()
   const collection = state.collections.find((item) => item.id === collectionId)
-  return collection ? <CollectionDetails key={collection.id} collection={collection} /> : <NotFoundScreen />
+  return collection ? <CollectionDetails key={collection.id} collection={collection} /> : <NotFoundScreen resource="collection" />
 }
 
 function CollectionDetails({ collection }: { collection: Collection }) {

@@ -1,4 +1,4 @@
-import { useId, useState, type FormEvent } from 'react'
+import { useEffect, useId, useState, type FormEvent } from 'react'
 import { Button } from '../Button/Button'
 import { Modal } from '../Modal/Modal'
 import { StarRating } from '../StarRating/StarRating'
@@ -16,7 +16,8 @@ interface ReviewFormProps {
   initial?: ReviewDraft
   open: boolean
   onClose: () => void
-  onPublish: (review: ReviewDraft) => void
+  onDirtyChange?: (dirty: boolean) => void
+  onPublish: (review: ReviewDraft) => void | false
 }
 
 function localToday() {
@@ -26,7 +27,7 @@ function localToday() {
   return `${date.getFullYear()}-${month}-${day}`
 }
 
-export function ReviewForm({ book, initial, open, onClose, onPublish }: ReviewFormProps) {
+export function ReviewForm({ book, initial, open, onClose, onDirtyChange, onPublish }: ReviewFormProps) {
   const formId = useId()
   const [includeDate, setIncludeDate] = useState(Boolean(initial?.finishedOn))
   const [finishedOn, setFinishedOn] = useState(initial?.finishedOn ?? '')
@@ -37,33 +38,45 @@ export function ReviewForm({ book, initial, open, onClose, onPublish }: ReviewFo
   const [dateError, setDateError] = useState('')
   const [ratingError, setRatingError] = useState(false)
 
-  function submit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault()
-    if (includeDate && !event.currentTarget.querySelector<HTMLInputElement>('input[type=date]')?.validity.valid) {
-      setDateError('Enter a valid date up to today or uncheck Finished reading on.')
-      event.currentTarget.querySelector<HTMLInputElement>('input[type=date]')?.focus()
-      return
-    }
-    if (!text.trim()) {
-      setError('Enter a review before publishing.')
-      event.currentTarget.querySelector('textarea')?.focus()
-      return
-    }
-    if (!rating) {
-      setRatingError(true)
-      event.currentTarget.querySelector<HTMLInputElement>('input[type="radio"]')?.focus()
-      return
-    }
-    onPublish({ text: text.trim(), rating, ...(includeDate ? { finishedOn } : {}) })
-    setText('')
-    setRating(0)
-    setIncludeDate(false)
-    setFinishedOn('')
+  const [confirmDiscard, setConfirmDiscard] = useState(false)
+  const dirty = text !== (initial?.text ?? '') || rating !== (initial?.rating ?? 0) ||
+    (includeDate ? finishedOn : undefined) !== initial?.finishedOn
+
+  useEffect(() => {
+    onDirtyChange?.(dirty)
+  }, [dirty, onDirtyChange])
+
+  function close() {
+    setConfirmDiscard(false)
+    setText(initial?.text ?? '')
+    setRating(initial?.rating ?? 0)
+    setIncludeDate(Boolean(initial?.finishedOn))
+    setFinishedOn(initial?.finishedOn ?? '')
+    setDateError('')
+    setError('')
+    setRatingError(false)
     onClose()
   }
 
-  return (
-    <Modal title={initial ? 'Edit review' : 'I read...'} open={open} onClose={onClose} className={styles.dialog}
+  function submit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault()
+    const form = event.currentTarget
+    const date = form.querySelector<HTMLInputElement>('input[type=date]')
+    const invalidDate = date && !date.validity.valid
+    setDateError(invalidDate ? 'Enter a valid date up to today or uncheck Finished reading on.' : '')
+    setError(text.trim() ? '' : 'Enter your review text.')
+    setRatingError(!rating)
+    if (invalidDate || !text.trim() || !rating) {
+      const first = invalidDate ? date : form.querySelector<HTMLElement>(!text.trim() ? 'textarea' : 'input[type=radio]')
+      first?.focus()
+      return
+    }
+    const result = onPublish({ text: text.trim(), rating, ...(includeDate ? { finishedOn } : {}) })
+    if (result !== false) close()
+  }
+
+  return <>
+    <Modal title={initial ? 'Edit review' : 'I read...'} open={open} onClose={() => dirty ? setConfirmDiscard(true) : close()} className={styles.dialog}
       footer={<Button type="submit" form={formId}>{initial ? 'Save review' : 'Publish review'}</Button>}>
       <form id={formId} className={styles.layout} noValidate onSubmit={submit}>
         <img className={styles.cover} src={book.coverSrc} alt="" />
@@ -93,5 +106,16 @@ export function ReviewForm({ book, initial, open, onClose, onPublish }: ReviewFo
         </div>
       </form>
     </Modal>
-  )
+    <DiscardReview open={confirmDiscard} onKeep={() => setConfirmDiscard(false)} onDiscard={close} />
+  </>
+}
+
+export function DiscardReview({ open, onKeep, onDiscard }: { open: boolean; onKeep: () => void; onDiscard: () => void }) {
+  return <Modal title="Discard your changes?" open={open} onClose={onKeep}
+    footer={<>
+      <Button variant="outline" onClick={onKeep}>Keep editing</Button>
+      <Button variant="danger" onClick={onDiscard}>Discard changes</Button>
+    </>}>
+    <p>You will lose the changes you made to this review.</p>
+  </Modal>
 }

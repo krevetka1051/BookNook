@@ -1,3 +1,4 @@
+import { StatusMessage } from '../components/StatusMessage/StatusMessage'
 import { useEffect, useState, type ReactNode } from 'react'
 import { initialState, type PrototypeState } from './data'
 import { PrototypeContext } from './context'
@@ -19,13 +20,23 @@ function loadState(): PrototypeState {
 }
 
 export function PrototypeProvider({ children }: { children: ReactNode }) {
+  const [temporary, setTemporary] = useState(false)
   const [state, update] = useState(loadState)
   useEffect(() => {
+    let failed = false
     try {
       localStorage.setItem(storageKey, JSON.stringify(state))
     } catch {
-      // Keep the prototype usable if browser storage is unavailable.
+      failed = true
     }
+    // Storage quota and browser permissions are only known after attempting the write.
+    // oxlint-disable-next-line react/set-state-in-effect
+    setTemporary(failed)
   }, [state])
-  return <PrototypeContext.Provider value={{ state, update }}>{children}</PrototypeContext.Provider>
+  return <PrototypeContext.Provider value={{ state, update }}>
+    {temporary && <StatusMessage variant="warning" live>
+      Browser storage is unavailable. Changes are temporary and may be lost when you refresh or close this tab.
+    </StatusMessage>}
+    {children}
+  </PrototypeContext.Provider>
 }

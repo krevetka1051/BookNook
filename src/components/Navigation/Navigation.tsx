@@ -8,7 +8,7 @@ import styles from './Navigation.module.css'
 const profileItems = [
   { id: 'profile', label: 'View profile' },
   { id: 'reviews', label: 'My reviews' },
-  { id: 'settings', label: 'Settings' },
+  { id: 'settings', label: 'Edit profile' },
 ] as const
 
 type ProfileDestination = typeof profileItems[number]['id']

@@ -16,6 +16,11 @@ export const books = [
   { id: 'secret-garden', title: 'The Secret Garden', author: 'Frances Hodgson Burnett', coverSrc: garden, coverAlt: 'Forest green cover with a gold rosette below the title.', genres: ['Classics', 'Adventure'], description: 'A robin leads Mary Lennox to a locked garden on the Yorkshire moors, where she finds an unlikely friendship.' },
 ]
 export type Book = typeof books[number]
+export function searchBooks(query: string) {
+  const term = query.trim().toLocaleLowerCase()
+  return books.filter((book) => (book.title + ' ' + book.author).toLocaleLowerCase().includes(term))
+}
+
 export const getBook = (id: string | undefined) => books.find((book) => book.id === id)
 
 export const avatarOptions = ['Sun', 'Moon', 'Stars'] as const

@@ -53,19 +53,22 @@ export function AuthScreen({ register = false }: { register?: boolean }) {
         {register ? (
           <>
             {brand}
-            <h1>Create your account</h1>
-            <p className={styles.muted}>Find your next read, keep a library, and share what you think.</p>
+            <h1>Register a demo profile</h1>
           </>
         ) : (
           <h1 className={styles.loginTitle}>Welcome Back</h1>
         )}
+        <p className={styles.muted}>
+          Sign-in is simulated. Everyone using this browser shares one local demo profile. Use a fictional email.
+          {register ? ' Registering renames that profile and keeps its reviews, library and collections.' : ' Signing out keeps your data on this device.'}
+        </p>
         <form className={styles.stack} onSubmit={submit} noValidate>
           {register && <Input label="Username" name="username" autoComplete="nickname" required maxLength={60} value={fields.username} error={errors.username}
             onChange={(event) => change('username', event.currentTarget.value)} />}
           <Input label="Email" name="email" type="email" autoComplete="email" required value={fields.email} error={errors.email}
             onChange={(event) => change('email', event.currentTarget.value)} />
           <Input label="Password" name="password" type="password" autoComplete={register ? 'new-password' : 'current-password'} minLength={6} required
-            helperText="Demo only. Use a fictional password (6+ characters)." value={fields.password} error={errors.password}
+            helperText="Use a made-up password of at least 6 characters." value={fields.password} error={errors.password}
             onChange={(event) => change('password', event.currentTarget.value)} />
           <Button type="submit">{register ? 'Create account' : 'Sign in'}</Button>
         </form>
@@ -97,7 +100,15 @@ export function AppLayout() {
   </>
 }
 
-export function NotFoundScreen() {
-  return <EmptyState page title="Page not found" description="This BookNook page is unavailable." icon={Search}
-    action={{ label: 'Explore books', href: '/explore' }} />
+const recovery = {
+  book: { title: 'Book not found', label: 'Explore books', href: '/explore' },
+  reader: { title: 'Reader not found', label: 'Search readers', href: '/explore?tab=readers' },
+  collection: { title: 'Collection not found', label: 'Back to my collections', href: '/library?tab=collections' },
+  page: { title: 'Page not found', label: 'Explore books', href: '/explore' },
+}
+
+export function NotFoundScreen({ resource = 'page' }: { resource?: keyof typeof recovery }) {
+  const { title, label, href } = recovery[resource]
+  return <EmptyState page title={title} description="Check the link or use the button below to continue." icon={Search}
+    action={{ label, href }} />
 }

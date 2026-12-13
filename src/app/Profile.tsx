@@ -6,13 +6,14 @@ import { Button } from '../components/Button/Button'
 import { EmptyState } from '../components/EmptyState/EmptyState'
 import { Input } from '../components/Input/Input'
 import { Modal } from '../components/Modal/Modal'
+import { SearchInput } from '../components/SearchInput/SearchInput'
 import { ProfileHeader } from '../components/ProfileHeader/ProfileHeader'
 import { Tabs } from '../components/Tabs/Tabs'
 import { Textarea } from '../components/Textarea/Textarea'
 import { NotFoundScreen } from './Access'
 import { avatarIcons } from './avatarIcons'
 import { BookGrid, CollectionGrid } from './Browse'
-import { avatarOptions, books, readers, type AvatarChoice } from './data'
+import { avatarOptions, books, readers, searchBooks, type AvatarChoice } from './data'
 import { ReviewList } from './Reviews'
 import { usePrototype } from './usePrototype'
 import styles from './app.module.css'
@@ -22,10 +23,12 @@ export function ProfileScreen() {
   const { userId } = useParams()
   const [params, setParams] = useSearchParams()
   const [saved, setSaved] = useState(false)
+  const [query, setQuery] = useState('')
+  const matches = searchBooks(query)
   const [choosing, setChoosing] = useState(false)
   const own = !userId || userId === state.me.id
   const reader = own ? state.me : readers.find((item) => item.id === userId)
-  if (!reader) return <NotFoundScreen />
+  if (!reader) return <NotFoundScreen resource="reader" />
   const followed = state.followed.includes(reader.id)
   const reviews = state.reviews.filter((review) => review.readerId === reader.id)
   const collections = state.collections.filter((collection) => collection.ownerId === reader.id)
@@ -56,6 +59,7 @@ export function ProfileScreen() {
         <Link to="/library">My library</Link>
         <Link to="/library?tab=collections">Manage collections</Link>
       </div>}
+      <p role="status" className={saved ? undefined : 'sr-only'}>{saved && 'Profile updated.'}</p>
       <Tabs label="Profile sections" value={params.get('tab') ?? 'reviews'} onValueChange={(tab) => {
         const next = new URLSearchParams(params)
         next.set('tab', tab)
@@ -70,12 +74,16 @@ export function ProfileScreen() {
         { id: 'collections', label: 'Collections', content: collections.length ? <CollectionGrid items={collections} />
           : <EmptyState title="No collections yet" description="Collections will appear here when they are created." icon={BookOpen} /> },
       ]} />
-      {own && <Modal title="Choose a book to review" open={choosing} onClose={() => setChoosing(false)}>
+      {own && <Modal title="Choose a book to review" open={choosing} onClose={() => { setChoosing(false); setQuery('') }}>
         <div className={styles.stack}>
-          {books.map((book) => <Link key={book.id} className={buttons.link} to={`/books/${book.id}?review=1`}>{book.title}</Link>)}
+          <SearchInput label="Find a book" placeholder="Title or author" value={query} onValueChange={setQuery} />
+          <p role="status" className={matches.length ? 'sr-only' : styles.muted}>
+            {matches.length ? matches.length + ' books found' : 'No books found. Try another title or author.'}
+          </p>
+          {matches.map((book) => <Link key={book.id} className={buttons.link} to={`/books/${book.id}?review=1`}>{book.title}</Link>)}
         </div>
       </Modal>}
-      <span className="sr-only" role="status">{saved && 'Profile saved.'}</span>
+
       {own && params.get('edit') === '1' && <EditProfile open onSave={() => setSaved(true)} onClose={() => setEdit(false)} />}
     </div>
   )
